@@ -1,0 +1,15 @@
+{
+  "id": "anthropic-dashboard",
+  "name": "Anthropic dashboard",
+  "description": "Self-contained interactive dashboard in the classic BI layout: dark header with filters, KPI cards, Chart.js line, bar and doughnut charts and a sortable table. Use it for data overviews built from query results.",
+  "source": "https://github.com/anthropics/knowledge-work-plugins/tree/main/data/skills/build-dashboard",
+  "license": "Apache-2.0",
+  "attribution": "Anthropic, knowledge-work-plugins (data plugin). The upstream LICENSE file names no copyright holder.",
+  "templates": [
+    {
+      "name": "dashboard",
+      "title": "Sales dashboard",
+      "file": "dashboard.html"
+    }
+  ]
+}

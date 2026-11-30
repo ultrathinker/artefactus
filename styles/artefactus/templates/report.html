@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Search latency review - Q3</title>
+<meta name="description" content="Written report template: summary callout, key numbers, findings with a table and a chart-free figure, recommendations and sources.">
+<link rel="stylesheet" href="/_kit/artefactus/artefactus.css">
+<script src="/_kit/artefactus/artefactus.js"></script>
+</head>
+<body>
+<main class="af-page af-page--narrow">
+
+  <header class="af-header">
+    <p class="af-eyebrow">Engineering report</p>
+    <h1>Search latency review, Q3</h1>
+    <p class="af-lede">Median latency is flat, but the slowest 5% of queries got 38% slower after the index migration. Two fixes remove most of the regression.</p>
+    <ul class="af-meta">
+      <li><strong>Author</strong> Platform team</li>
+      <li><strong>Period</strong> Jul 1 - Sep 30</li>
+      <li><strong>Data</strong> 41 M queries</li>
+      <li><strong>Status</strong> <span class="af-badge af-badge--warn">Action needed</span></li>
+    </ul>
+  </header>
+
+  <div class="af-callout af-callout--accent">
+    <p class="af-callout__title">Summary</p>
+    <ul>
+      <li>p50 stayed at 84 ms; p95 rose from 310 ms to 428 ms.</li>
+      <li>92% of the regression comes from queries with more than three filters.</li>
+      <li>Caching the filter bitmaps and capping fan-out should restore p95 to about 300 ms.</li>
+    </ul>
+  </div>
+
+  <section class="af-section">
+    <h2>Key numbers</h2>
+    <div class="af-kpis">
+      <div class="af-kpi">
+        <div class="af-kpi__label">p50 latency</div>
+        <div class="af-kpi__value">84<span class="af-kpi__unit"> ms</span></div>
+        <div class="af-kpi__delta af-kpi__delta--flat">no change</div>
+      </div>
+      <div class="af-kpi">
+        <div class="af-kpi__label">p95 latency</div>
+        <div class="af-kpi__value">428<span class="af-kpi__unit"> ms</span></div>
+        <div class="af-kpi__delta af-kpi__delta--up af-bad">+38% vs Q2</div>
+      </div>
+      <div class="af-kpi">
+        <div class="af-kpi__label">Timeouts</div>
+        <div class="af-kpi__value">0.31<span class="af-kpi__unit"> %</span></div>
+        <div class="af-kpi__delta af-kpi__delta--up af-bad">+0.12 pt</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="af-section af-prose">
+    <h2>What changed</h2>
+    <p>In week 31 the index moved from a single shard per tenant to a segmented layout. Reads that touch one segment became cheaper, and the median improved for the first two weeks. From week 34 onward, tenants that crossed 20 M documents began to fan out to as many as nine segments per query, and the tail latency followed.</p>
+    <p>The pattern is easy to see once queries are grouped by the number of filters they carry. Simple queries are faster than before. Queries with four or more filters pay for every extra segment, because each filter is evaluated per segment and merged afterwards.</p>
+
+    <h3>Latency by number of filters</h3>
+    <div class="af-table-wrap">
+      <table class="af-zebra">
+        <caption>Search latency in milliseconds, Q3 compared with Q2</caption>
+        <thead>
+          <tr><th>Filters</th><th class="num">Share of traffic</th><th class="num">p95 Q2</th><th class="num">p95 Q3</th><th class="num">Change</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>0 - 1</td><td class="num">58%</td><td class="num">142</td><td class="num">118</td><td class="num">&minus;17%</td></tr>
+          <tr><td>2 - 3</td><td class="num">31%</td><td class="num">336</td><td class="num">391</td><td class="num">+16%</td></tr>
+          <tr><td>4 - 6</td><td class="num">9%</td><td class="num">702</td><td class="num">1,104</td><td class="num">+57%</td></tr>
+          <tr><td>7+</td><td class="num">2%</td><td class="num">1,380</td><td class="num">2,460</td><td class="num">+78%</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="af-small">Source: query log sample, 41 M queries; Q2 has 38 M.</p>
+  </section>
+
+  <section class="af-section af-prose">
+    <h2>Where the time goes</h2>
+    <p>A trace of 1,000 slow queries (over 1 s) shows how the wall-clock time splits across stages:</p>
+    <div class="af-stack">
+      <div>
+        <div class="af-row af-row--between"><span>Filter evaluation</span><strong>54%</strong></div>
+        <div class="af-progress af-progress--lg af-progress--danger" style="--value:54%" role="img" aria-label="Filter evaluation 54%"><span></span></div>
+      </div>
+      <div>
+        <div class="af-row af-row--between"><span>Segment merge</span><strong>23%</strong></div>
+        <div class="af-progress af-progress--lg af-progress--warn" style="--value:23%" role="img" aria-label="Segment merge 23%"><span></span></div>
+      </div>
+      <div>
+        <div class="af-row af-row--between"><span>Ranking</span><strong>15%</strong></div>
+        <div class="af-progress af-progress--lg" style="--value:15%" role="img" aria-label="Ranking 15%"><span></span></div>
+      </div>
+      <div>
+        <div class="af-row af-row--between"><span>Network and serialization</span><strong>8%</strong></div>
+        <div class="af-progress af-progress--lg" style="--value:8%" role="img" aria-label="Network and serialization 8%"><span></span></div>
+      </div>
+    </div>
+    <p class="af-small" style="margin-top:.6rem">Bars show the share of total time in slow queries only; they do not describe typical requests.</p>
+  </section>
+
+  <section class="af-section">
+    <h2>Recommendations</h2>
+    <ol class="af-steps">
+      <li><strong>Cache filter bitmaps per segment.</strong> The same five filters appear in 61% of slow queries; a small LRU cache of bitmaps removes most of the repeated work. Expected effect: &minus;70 ms at p95.</li>
+      <li><strong>Cap segment fan-out at four.</strong> Merge small segments nightly so that no tenant exceeds four. Expected effect: &minus;45 ms at p95, at the cost of one more compaction job.</li>
+      <li><strong>Add a per-query budget.</strong> Return partial results after 900 ms instead of timing out. This does not fix the cause but turns 0.31% timeouts into degraded answers.</li>
+    </ol>
+
+    <div class="af-callout af-callout--warn">
+      <p class="af-callout__title">Decision needed</p>
+      <p>Item 2 needs a maintenance window of about 20 minutes per large tenant. Please confirm the window with the account owners before the next sprint starts.</p>
+    </div>
+  </section>
+
+  <footer class="af-footer">
+    <p>Sources: query log sample (Q2, Q3), segment trace of 1,000 slow queries, compaction job history. Figures are illustrative.</p>
+  </footer>
+</main>
+</body>
+</html>

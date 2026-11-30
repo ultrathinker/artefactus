@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Queue options for the notification service</title>
+<meta name="description" content="Comparison template: three options side by side with pros and cons, hard metrics, a feature matrix, a recommendation and the decision needed.">
+<link rel="stylesheet" href="/_kit/artefactus/artefactus.css">
+<script src="/_kit/artefactus/artefactus.js"></script>
+</head>
+<body>
+<main class="af-page">
+
+  <header class="af-header">
+    <p class="af-eyebrow">Comparison</p>
+    <h1>Which queue should the notification service use?</h1>
+    <p class="af-lede">Three realistic options for delivering about 2 million notifications a day with retries. We recommend the database-backed queue for the first release and a hosted queue once volume passes 10 million a day.</p>
+    <ul class="af-meta">
+      <li><strong>Decision owner</strong> Platform lead</li>
+      <li><strong>Needed by</strong> Dec 5</li>
+      <li><strong>Inputs</strong> load test, vendor quotes, team survey</li>
+    </ul>
+  </header>
+
+  <section class="af-options" aria-label="Options">
+    <article class="af-option">
+      <h2 class="af-option__title">A. Hosted queue service</h2>
+      <p class="af-option__sub">Managed by a cloud vendor, pay per message.</p>
+      <ul class="af-pros">
+        <li>No servers to patch or scale</li>
+        <li>Built-in dead-letter queues and retries</li>
+        <li>Scales far beyond our current volume</li>
+      </ul>
+      <ul class="af-cons">
+        <li>Cost grows linearly with traffic</li>
+        <li>Vendor lock-in on the message API</li>
+        <li>Harder to run locally and in tests</li>
+      </ul>
+      <dl class="af-metrics">
+        <dt>Setup time</dt><dd>3 days</dd>
+        <dt>Cost at 2 M / day</dt><dd>$410 / mo</dd>
+        <dt>Throughput ceiling</dt><dd>&gt; 50 M / day</dd>
+        <dt>Operations effort</dt><dd>Low</dd>
+      </dl>
+    </article>
+
+    <article class="af-option">
+      <h2 class="af-option__title">B. Self-hosted broker</h2>
+      <p class="af-option__sub">Open-source broker on three virtual machines.</p>
+      <ul class="af-pros">
+        <li>Fine-grained control over routing</li>
+        <li>Predictable monthly cost</li>
+        <li>Portable between clouds</li>
+      </ul>
+      <ul class="af-cons">
+        <li>Needs an on-call owner and upgrades</li>
+        <li>Cluster tuning is easy to get wrong</li>
+        <li>Longest time to production</li>
+      </ul>
+      <dl class="af-metrics">
+        <dt>Setup time</dt><dd>3 weeks</dd>
+        <dt>Cost at 2 M / day</dt><dd>$290 / mo</dd>
+        <dt>Throughput ceiling</dt><dd>~ 30 M / day</dd>
+        <dt>Operations effort</dt><dd>High</dd>
+      </dl>
+    </article>
+
+    <article class="af-option af-option--recommended">
+      <span class="af-option__tag">Recommended</span>
+      <h2 class="af-option__title">C. Database-backed queue</h2>
+      <p class="af-option__sub">A jobs table in the existing database.</p>
+      <ul class="af-pros">
+        <li>Nothing new to run or monitor</li>
+        <li>Enqueue in the same transaction as the data change</li>
+        <li>Trivial to test and debug with SQL</li>
+      </ul>
+      <ul class="af-cons">
+        <li>Throughput limited by database write capacity</li>
+        <li>Needs a cleanup job for finished rows</li>
+        <li>Migration needed past ~10 M / day</li>
+      </ul>
+      <dl class="af-metrics">
+        <dt>Setup time</dt><dd>2 days</dd>
+        <dt>Cost at 2 M / day</dt><dd>$0 extra</dd>
+        <dt>Throughput ceiling</dt><dd>~ 10 M / day</dd>
+        <dt>Operations effort</dt><dd>None</dd>
+      </dl>
+    </article>
+  </section>
+
+  <section class="af-section">
+    <h2>Feature matrix</h2>
+    <div class="af-table-wrap">
+      <table>
+        <thead>
+          <tr><th>Requirement</th><th>A. Hosted</th><th>B. Self-hosted</th><th>C. Database</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>At-least-once delivery</td><td><span class="af-yes">Yes</span></td><td><span class="af-yes">Yes</span></td><td><span class="af-yes">Yes</span></td></tr>
+          <tr><td>Automatic retries with back-off</td><td><span class="af-yes">Yes</span></td><td><span class="af-partial">Plugin</span></td><td><span class="af-partial">Own code</span></td></tr>
+          <tr><td>Dead-letter handling</td><td><span class="af-yes">Yes</span></td><td><span class="af-yes">Yes</span></td><td><span class="af-partial">Own code</span></td></tr>
+          <tr><td>Transactional enqueue with data change</td><td><span class="af-no">No</span></td><td><span class="af-no">No</span></td><td><span class="af-yes">Yes</span></td></tr>
+          <tr><td>Runs on a laptop without extra services</td><td><span class="af-no">No</span></td><td><span class="af-partial">Container</span></td><td><span class="af-yes">Yes</span></td></tr>
+          <tr><td>Scales past 50 M messages a day</td><td><span class="af-yes">Yes</span></td><td><span class="af-partial">With effort</span></td><td><span class="af-no">No</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="af-section af-grid af-grid--2">
+    <div class="af-callout af-callout--accent" style="margin:0">
+      <p class="af-callout__title">Recommendation</p>
+      <p>Start with option C. It is the fastest to ship, costs nothing extra and keeps notifications consistent with the data that triggers them. Hide the queue behind a small interface so a switch to option A is a one-week change.</p>
+    </div>
+    <div class="af-callout af-callout--warn" style="margin:0">
+      <p class="af-callout__title">Decision needed</p>
+      <p>Confirm by Dec 5 that 10 million notifications a day is a safe planning ceiling for the next 12 months. If marketing plans exceed it, choose option A now.</p>
+    </div>
+  </section>
+
+  <footer class="af-footer">
+    <p>Costs and limits come from the load test of Nov 18 and public vendor price lists; all figures are examples.</p>
+  </footer>
+</main>
+</body>
+</html>

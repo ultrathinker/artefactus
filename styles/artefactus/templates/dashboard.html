@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Product overview - November</title>
+<meta name="description" content="Dashboard template: KPI tiles with sparklines, three Chart.js charts and a sortable, filterable table, all from data embedded in the page.">
+<link rel="stylesheet" href="/_kit/artefactus/artefactus.css">
+<script src="/_kit/artefactus/chart.umd.min.js"></script>
+<script src="/_kit/artefactus/artefactus.js"></script>
+</head>
+<body>
+<main class="af-page">
+
+  <header class="af-header">
+    <div class="af-row af-row--between">
+      <div>
+        <p class="af-eyebrow">Dashboard</p>
+        <h1>Product overview, November</h1>
+      </div>
+      <button class="af-theme-toggle af-no-print" data-af-theme-toggle type="button">Dark theme</button>
+    </div>
+    <p class="af-lede">Usage and revenue grew for the third month in a row. Mobile now brings more than half of the new sign-ups.</p>
+    <ul class="af-meta">
+      <li><strong>Data as of</strong> Nov 24, 2026</li>
+      <li><strong>Source</strong> warehouse export (sample numbers)</li>
+    </ul>
+  </header>
+
+  <section class="af-kpis" aria-label="Key numbers">
+    <div class="af-kpi">
+      <div class="af-kpi__label">Weekly active users</div>
+      <div class="af-kpi__value" data-af-format="number" data-value="48213">48,213</div>
+      <div class="af-kpi__delta af-kpi__delta--up">6.4% vs last month</div>
+      <div class="af-kpi__spark" data-af-spark="31,33,32,36,38,37,41,43,42,46,47,48" data-af-label="Weekly active users, last 12 weeks"></div>
+    </div>
+    <div class="af-kpi">
+      <div class="af-kpi__label">Monthly revenue</div>
+      <div class="af-kpi__value" data-af-format="currency" data-value="412800" data-compact data-digits="1">$412.8K</div>
+      <div class="af-kpi__delta af-kpi__delta--up">9.1% vs last month</div>
+      <div class="af-kpi__spark" data-af-spark="290,301,318,322,340,352,361,370,384,391,402,413" data-af-label="Monthly revenue, last 12 weeks"></div>
+    </div>
+    <div class="af-kpi">
+      <div class="af-kpi__label">Trial to paid</div>
+      <div class="af-kpi__value" data-af-format="pct" data-value="4.8" data-digits="1">4.8%</div>
+      <div class="af-kpi__delta af-kpi__delta--down">0.3 pt vs last month</div>
+      <div class="af-kpi__spark" data-af-spark="5.3,5.2,5.4,5.1,5.2,5.0,5.1,4.9,5.0,4.9,4.8,4.8" data-af-label="Trial to paid, last 12 weeks"></div>
+    </div>
+    <div class="af-kpi">
+      <div class="af-kpi__label">p95 page load</div>
+      <div class="af-kpi__value">1.9<span class="af-kpi__unit"> s</span></div>
+      <div class="af-kpi__delta af-kpi__delta--down af-good">0.4 s faster</div>
+      <div class="af-kpi__spark" data-af-spark="2.6,2.5,2.5,2.4,2.4,2.3,2.2,2.2,2.1,2.0,2.0,1.9" data-af-label="p95 page load, last 12 weeks"></div>
+    </div>
+  </section>
+
+  <section class="af-section af-grid af-grid--wide-left">
+    <article class="af-card">
+      <h3 class="af-card__title">Weekly active users by platform</h3>
+      <p class="af-card__sub">Thousands of users, last 12 weeks</p>
+      <div class="af-chart"><canvas id="chart-users" aria-label="Line chart of weekly active users by platform"></canvas></div>
+    </article>
+    <article class="af-card">
+      <h3 class="af-card__title">Sign-ups by channel</h3>
+      <p class="af-card__sub">Share of new accounts, November</p>
+      <div class="af-chart"><canvas id="chart-channels" aria-label="Doughnut chart of sign-ups by channel"></canvas></div>
+    </article>
+  </section>
+
+  <section class="af-section af-grid af-grid--2">
+    <article class="af-card">
+      <h3 class="af-card__title">Revenue by plan</h3>
+      <p class="af-card__sub">Thousands of dollars, last 6 months</p>
+      <div class="af-chart af-chart--sm"><canvas id="chart-plans" aria-label="Stacked bar chart of revenue by plan"></canvas></div>
+    </article>
+    <article class="af-card">
+      <h3 class="af-card__title">Top regions by revenue</h3>
+      <p class="af-card__sub">Thousands of dollars, November</p>
+      <div class="af-chart af-chart--sm"><canvas id="chart-regions" aria-label="Horizontal bar chart of revenue by region"></canvas></div>
+    </article>
+  </section>
+
+  <section class="af-section">
+    <h2>Largest accounts</h2>
+    <div class="af-toolbar">
+      <input class="af-input" type="search" placeholder="Filter accounts..." aria-label="Filter accounts" data-af-filter="#accounts">
+      <select class="af-input" aria-label="Region" data-af-filter="#accounts" data-af-filter-col="2">
+        <option value="">All regions</option>
+        <option>North America</option>
+        <option>Europe</option>
+        <option>Asia Pacific</option>
+        <option>Latin America</option>
+      </select>
+      <span class="af-count" data-af-count="#accounts"></span>
+    </div>
+    <div class="af-table-wrap">
+      <table id="accounts" class="af-zebra" data-sortable data-sort-default="3:desc">
+        <thead>
+          <tr><th>Account</th><th>Plan</th><th>Region</th><th>MRR</th><th>Seats</th><th>Growth</th><th>Renewal</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Northwind Logistics</td><td>Enterprise</td><td>North America</td><td>$38,400</td><td>1,240</td><td>+12.4%</td><td>Mar 02, 2027</td></tr>
+          <tr><td>Contoso Retail</td><td>Enterprise</td><td>Europe</td><td>$31,900</td><td>860</td><td>+4.1%</td><td>Jan 15, 2027</td></tr>
+          <tr><td>Fabrikam Energy</td><td>Business</td><td>Europe</td><td>$18,250</td><td>420</td><td>+22.8%</td><td>Aug 30, 2027</td></tr>
+          <tr><td>Tailspin Travel</td><td>Business</td><td>Asia Pacific</td><td>$16,700</td><td>510</td><td>&minus;2.3%</td><td>Dec 12, 2026</td></tr>
+          <tr><td>Adventure Works</td><td>Enterprise</td><td>North America</td><td>$29,300</td><td>980</td><td>+8.9%</td><td>May 21, 2027</td></tr>
+          <tr><td>Lucerne Publishing</td><td>Team</td><td>Europe</td><td>$6,180</td><td>150</td><td>+1.2%</td><td>Feb 04, 2027</td></tr>
+          <tr><td>Wide World Importers</td><td>Business</td><td>Latin America</td><td>$12,540</td><td>330</td><td>+31.0%</td><td>Jun 18, 2027</td></tr>
+          <tr><td>Proseware Labs</td><td>Team</td><td>North America</td><td>$5,420</td><td>120</td><td>&minus;0.8%</td><td>Jan 28, 2027</td></tr>
+          <tr><td>Litware Systems</td><td>Enterprise</td><td>Asia Pacific</td><td>$27,100</td><td>790</td><td>+15.5%</td><td>Apr 09, 2027</td></tr>
+          <tr><td>Coho Winery</td><td>Team</td><td>Latin America</td><td>$3,960</td><td>85</td><td>+6.7%</td><td>Oct 03, 2027</td></tr>
+          <tr><td>Alpine Ski House</td><td>Team</td><td>Europe</td><td>$4,730</td><td>96</td><td>&mdash;</td><td>Dec 01, 2026</td></tr>
+          <tr><td>Blue Yonder Airlines</td><td>Business</td><td>North America</td><td>$21,800</td><td>640</td><td>+9.3%</td><td>Jul 14, 2027</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer class="af-footer">
+    <p>Sample data for illustration. Charts are drawn with Chart.js using the Artefactus theme helper; the table sorts by clicking a column header.</p>
+  </footer>
+</main>
+
+<script>
+  var weeks = ['W37', 'W38', 'W39', 'W40', 'W41', 'W42', 'W43', 'W44', 'W45', 'W46', 'W47', 'W48'];
+
+  Artefactus.chart.create('chart-users', 'line', {
+    labels: weeks,
+    datasets: [
+      { label: 'Web', data: [19.1, 19.8, 19.5, 20.7, 21.2, 20.9, 22.0, 22.4, 22.1, 23.0, 23.3, 23.5] },
+      { label: 'Mobile', data: [12.0, 13.1, 12.9, 14.6, 15.8, 15.9, 17.7, 18.6, 18.4, 20.1, 20.9, 21.4] },
+      { label: 'Tablet', data: [2.1, 2.2, 2.1, 2.3, 2.4, 2.2, 2.3, 2.4, 2.3, 2.5, 2.4, 2.4] }
+    ]
+  }, {
+    scales: { y: { beginAtZero: true, ticks: { callback: function (v) { return v === 0 ? '0' : v + 'k'; } } }, x: { grid: { display: false } } },
+    plugins: { tooltip: { callbacks: { label: function (c) { return c.dataset.label + ': ' + c.parsed.y.toFixed(1) + 'k'; } } } }
+  });
+
+  Artefactus.chart.create('chart-channels', 'doughnut', {
+    labels: ['Organic search', 'Mobile store', 'Referral', 'Paid', 'Partners'],
+    datasets: [{ data: [34, 27, 17, 14, 8] }]
+  }, {
+    cutout: '62%',
+    plugins: { tooltip: { callbacks: { label: function (c) { return ' ' + c.label + ': ' + c.parsed + '%'; } } } }
+  });
+
+  Artefactus.chart.create('chart-plans', 'bar', {
+    labels: ['Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov'],
+    datasets: [
+      { label: 'Enterprise', data: [172, 181, 190, 203, 214, 226] },
+      { label: 'Business', data: [88, 91, 97, 101, 108, 117] },
+      { label: 'Team', data: [41, 43, 44, 46, 47, 49] }
+    ]
+  }, {
+    scales: { x: { stacked: true, grid: { display: false } }, y: { stacked: true, ticks: { callback: function (v) { return v === 0 ? '$0' : '$' + v + 'k'; } } } },
+    plugins: { tooltip: { callbacks: { label: function (c) { return c.dataset.label + ': $' + c.parsed.y + 'k'; } } } }
+  });
+
+  Artefactus.chart.create('chart-regions', 'bar', {
+    labels: ['North America', 'Europe', 'Asia Pacific', 'Latin America'],
+    datasets: [{ label: 'Revenue', data: [168, 124, 82, 39] }]
+  }, {
+    indexAxis: 'y',
+    plugins: { legend: { display: false }, tooltip: { callbacks: { label: function (c) { return '$' + c.parsed.x + 'k'; } } } },
+    scales: { y: { grid: { display: false } } }
+  });
+</script>
+</body>
+</html>

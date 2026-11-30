@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<!--
+  Interactive dashboard assembled from the code patterns of the "build-dashboard" skill
+  (anthropics/knowledge-work-plugins, data plugin, Apache-2.0): base template, KPI cards,
+  Chart.js line / bar / doughnut charts, dropdown and date filters, sortable table,
+  responsive and print CSS. Artefactus additions: sample data, dark-mode tokens, a few comments.
+-->
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sales Dashboard 2025</title>
+    <meta name="description" content="Interactive sales dashboard: KPI cards, revenue trend, category and region charts, filters and a sortable product table, all from embedded sample data.">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1" integrity="sha384-jb8JQMbMoBUzgWatfe6COACi2ljcDdZQ2OxczGA3bGNeWe+6DChMTBJemed7ZnvJ" crossorigin="anonymous"></script>
+    <style>
+        :root {
+            /* Background layers */
+            --bg-primary: #f8f9fa;
+            --bg-card: #ffffff;
+            --bg-header: #1a1a2e;
+
+            /* Text */
+            --text-primary: #212529;
+            --text-secondary: #6c757d;
+            --text-on-dark: #ffffff;
+
+            /* Accent colors for data */
+            --color-1: #4C72B0;
+            --color-2: #DD8452;
+            --color-3: #55A868;
+            --color-4: #C44E52;
+            --color-5: #8172B3;
+            --color-6: #937860;
+
+            /* Status colors */
+            --positive: #28a745;
+            --negative: #dc3545;
+            --neutral: #6c757d;
+
+            /* Lines and hovers (added so the page can switch to a dark theme) */
+            --border: #dee2e6;
+            --border-soft: #f0f0f0;
+            --hover: #f8f9fa;
+            --shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+
+            /* Spacing */
+            --gap: 16px;
+            --radius: 8px;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg-primary: #14161a;
+                --bg-card: #1e2127;
+                --bg-header: #0d0f12;
+                --text-primary: #e8eaed;
+                --text-secondary: #9aa0a6;
+                --border: #343941;
+                --border-soft: #2a2e35;
+                --hover: #262a31;
+                --positive: #4cc26d;
+                --negative: #f0626f;
+                --shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+            }
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.5;
+        }
+
+        .dashboard-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: var(--gap);
+        }
+
+        .dashboard-header {
+            background: var(--bg-header);
+            color: var(--text-on-dark);
+            padding: 20px 24px;
+            border-radius: var(--radius);
+            margin-bottom: var(--gap);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .dashboard-header h1 {
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        /* KPI cards */
+        .kpi-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: var(--gap);
+            margin-bottom: var(--gap);
+        }
+
+        .kpi-card {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            padding: 20px 24px;
+            box-shadow: var(--shadow);
+        }
+
+        .kpi-label {
+            font-size: 13px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 4px;
+        }
+
+        .kpi-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+        }
+
+        .kpi-change {
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .kpi-change.positive { color: var(--positive); }
+        .kpi-change.negative { color: var(--negative); }
+
+        /* Chart containers */
+        .chart-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: var(--gap);
+            margin-bottom: var(--gap);
+        }
+
+        .chart-container {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            padding: 20px 24px;
+            box-shadow: var(--shadow);
+        }
+
+        .chart-container h3 {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 16px;
+        }
+
+        .chart-container canvas {
+            max-height: 300px;
+        }
+
+        /* Filters */
+        .filters {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .filter-group {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .filter-group label {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .filter-group select,
+        .filter-group input[type="date"] {
+            padding: 6px 10px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 4px;
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--text-on-dark);
+            font-size: 13px;
+            color-scheme: dark;
+        }
+
+        .filter-group select option {
+            background: var(--bg-header);
+            color: var(--text-on-dark);
+        }
+
+        /* Data table */
+        .table-section {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            padding: 20px 24px;
+            box-shadow: var(--shadow);
+            overflow-x: auto;
+        }
+
+        .table-section h3 {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        .data-table thead th {
+            text-align: left;
+            padding: 10px 12px;
+            border-bottom: 2px solid var(--border);
+            color: var(--text-secondary);
+            font-weight: 600;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            white-space: nowrap;
+            user-select: none;
+        }
+
+        .data-table thead th:hover {
+            color: var(--text-primary);
+            background: var(--hover);
+        }
+
+        .data-table tbody td {
+            padding: 10px 12px;
+            border-bottom: 1px solid var(--border-soft);
+        }
+
+        .data-table td.num, .data-table th.num { text-align: right; font-variant-numeric: tabular-nums; }
+
+        .data-table tbody tr:hover {
+            background: var(--hover);
+        }
+
+        .data-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .dashboard-footer {
+            margin-top: var(--gap);
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        /* Responsive design */
+        @media (max-width: 768px) {
+            .dashboard-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .kpi-row {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .chart-row {
+                grid-template-columns: 1fr;
+            }
+
+            .filters {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+
+        @media print {
+            body { background: white; }
+            .dashboard-container { max-width: none; }
+            .filters { display: none; }
+            .chart-container { break-inside: avoid; }
+            .kpi-card { border: 1px solid #dee2e6; box-shadow: none; }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <header class="dashboard-header">
+            <h1>Sales Dashboard 2025</h1>
+            <div class="filters">
+                <div class="filter-group">
+                    <label for="filter-region">Region</label>
+                    <select id="filter-region" onchange="dashboard.applyFilters()">
+                        <option value="all">All Regions</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label for="filter-category">Category</label>
+                    <select id="filter-category" onchange="dashboard.applyFilters()">
+                        <option value="all">All Categories</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label for="filter-date-start">Date Range</label>
+                    <input type="date" id="filter-date-start" value="2025-01-01" min="2025-01-01" max="2025-12-31" onchange="dashboard.applyFilters()">
+                    <span>to</span>
+                    <input type="date" id="filter-date-end" value="2025-12-31" min="2025-01-01" max="2025-12-31" onchange="dashboard.applyFilters()">
+                </div>
+            </div>
+        </header>
+
+        <section class="kpi-row">
+            <div class="kpi-card">
+                <div class="kpi-label">Total Revenue</div>
+                <div class="kpi-value" id="kpi-revenue">$0</div>
+                <div class="kpi-change" id="kpi-revenue-change"></div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">Orders</div>
+                <div class="kpi-value" id="kpi-orders">0</div>
+                <div class="kpi-change" id="kpi-orders-change"></div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">Average Order Value</div>
+                <div class="kpi-value" id="kpi-aov">$0</div>
+                <div class="kpi-change" id="kpi-aov-change"></div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">Top Region</div>
+                <div class="kpi-value" id="kpi-region">-</div>
+                <div class="kpi-change" id="kpi-region-change"></div>
+            </div>
+        </section>
+
+        <section class="chart-row">
+            <div class="chart-container">
+                <h3 class="chart-title">Monthly Revenue Trend</h3>
+                <canvas id="revenue-chart"></canvas>
+            </div>
+            <div class="chart-container">
+                <h3 class="chart-title">Revenue by Category</h3>
+                <canvas id="category-chart"></canvas>
+            </div>
+            <div class="chart-container">
+                <h3 class="chart-title">Revenue by Region</h3>
+                <canvas id="region-chart"></canvas>
+            </div>
+        </section>
+
+        <section class="table-section">
+            <h3>Products</h3>
+            <div id="products-table"></div>
+        </section>
+
+        <footer class="dashboard-footer">
+            <span>Data as of: <span id="data-date"></span></span> &middot; Sample data for illustration
+        </footer>
+    </div>
+
+    <script>
+        // Embedded data: [date, region, category, product, revenue, orders]
+        const RAW = [["2025-01-01","North America","Hardware","Edge Router",12516,30],["2025-01-01","North America","Hardware","Smart Switch",7270,29],["2025-01-01","North America","Hardware","Access Point",6633,36],["2025-01-01","North America","Software","Analytics Suite",4630,47],["2025-01-01","North America","Software","Security Agent",3635,61],["2025-01-01","North America","Software","Backup Manager",2841,61],["2025-01-01","North America","Services","Onboarding Pack",59602,39],["2025-01-01","North America","Services","Premium Support",13629,20],["2025-01-01","North America","Services","Training Day",19324,23],["2025-01-01","North America","Accessories","Rack Kit",1493,22],["2025-01-01","North America","Accessories","Cable Bundle",737,29],["2025-01-01","North America","Accessories","Power Unit",2544,22],["2025-01-01","Europe","Hardware","Edge Router",4364,10],["2025-01-01","Europe","Hardware","Smart Switch",7403,29],["2025-01-01","Europe","Hardware","Access Point",3931,21],["2025-01-01","Europe","Software","Analytics Suite",2126,24],["2025-01-01","Europe","Software","Security Agent",2134,35],["2025-01-01","Europe","Software","Backup Manager",1294,29],["2025-01-01","Europe","Services","Onboarding Pack",22825,16],["2025-01-01","Europe","Services","Premium Support",17289,25],["2025-01-01","Europe","Services","Training Day",22845,25],["2025-01-01","Europe","Accessories","Rack Kit",2076,28],["2025-01-01","Europe","Accessories","Cable Bundle",534,22],["2025-01-01","Europe","Accessories","Power Unit",1015,9],["2025-01-01","Asia Pacific","Hardware","Edge Router",10190,23],["2025-01-01","Asia Pacific","Hardware","Smart Switch",5990,22],["2025-01-01","Asia Pacific","Hardware","Access Point",2279,13],["2025-01-01","Asia Pacific","Software","Analytics Suite",2642,26],["2025-01-01","Asia Pacific","Software","Security Agent",1552,26],["2025-01-01","Asia Pacific","Software","Backup Manager",1048,22],["2025-01-01","Asia Pacific","Services","Onboarding Pack",26799,19],["2025-01-01","Asia Pacific","Services","Premium Support",12951,19],["2025-01-01","Asia Pacific","Services","Training Day",18937,21],["2025-01-01","Asia Pacific","Accessories","Rack Kit",1236,18],["2025-01-01","Asia Pacific","Accessories","Cable Bundle",469,20],["2025-01-01","Asia Pacific","Accessories","Power Unit",1848,15],["2025-01-01","Latin America","Hardware","Edge Router",2932,7],["2025-01-01","Latin America","Hardware","Smart Switch",2673,10],["2025-01-01","Latin America","Hardware","Access Point",2174,12],["2025-01-01","Latin America","Software","Analytics Suite",1348,15],["2025-01-01","Latin America","Software","Security Agent",576,10],["2025-01-01","Latin America","Software","Backup Manager",435,10],["2025-01-01","Latin America","Services","Onboarding Pack",13812,9],["2025-01-01","Latin America","Services","Premium Support",6390,9],["2025-01-01","Latin America","Services","Training Day",8172,9],["2025-01-01","Latin America","Accessories","Rack Kit",639,9],["2025-01-01","Latin America","Accessories","Cable Bundle",274,11],["2025-01-01","Latin America","Accessories","Power Unit",1020,9],["2025-02-01","North America","Hardware","Edge Router",19291,45],["2025-02-01","North America","Hardware","Smart Switch",9636,35],["2025-02-01","North America","Hardware","Access Point",5290,29],["2025-02-01","North America","Software","Analytics Suite",4224,44],["2025-02-01","North America","Software","Security Agent",3791,67],["2025-02-01","North America","Software","Backup Manager",1809,43],["2025-02-01","North America","Services","Onboarding Pack",45729,31],["2025-02-01","North America","Services","Premium Support",18663,28],["2025-02-01","North America","Services","Training Day",33751,37],["2025-02-01","North America","Accessories","Rack Kit",1876,26],["2025-02-01","North America","Accessories","Cable Bundle",492,20],["2025-02-01","North America","Accessories","Power Unit",3204,27],["2025-02-01","Europe","Hardware","Edge Router",8807,20],["2025-02-01","Europe","Hardware","Smart Switch",7144,26],["2025-02-01","Europe","Hardware","Access Point",4122,22],["2025-02-01","Europe","Software","Analytics Suite",4815,48],["2025-02-01","Europe","Software","Security Agent",1746,28],["2025-02-01","Europe","Software","Backup Manager",1422,30],["2025-02-01","Europe","Services","Onboarding Pack",36834,24],["2025-02-01","Europe","Services","Premium Support",17086,23],["2025-02-01","Europe","Services","Training Day",28551,32],["2025-02-01","Europe","Accessories","Rack Kit",1903,27],["2025-02-01","Europe","Accessories","Cable Bundle",475,19],["2025-02-01","Europe","Accessories","Power Unit",3521,28],["2025-02-01","Asia Pacific","Hardware","Edge Router",6886,17],["2025-02-01","Asia Pacific","Hardware","Smart Switch",6252,24],["2025-02-01","Asia Pacific","Hardware","Access Point",2976,16],["2025-02-01","Asia Pacific","Software","Analytics Suite",2901,30],["2025-02-01","Asia Pacific","Software","Security Agent",1505,24],["2025-02-01","Asia Pacific","Software","Backup Manager",1209,26],["2025-02-01","Asia Pacific","Services","Onboarding Pack",20818,14],["2025-02-01","Asia Pacific","Services","Premium Support",17713,25],["2025-02-01","Asia Pacific","Services","Training Day",16791,20],["2025-02-01","Asia Pacific","Accessories","Rack Kit",1183,17],["2025-02-01","Asia Pacific","Accessories","Cable Bundle",571,24],["2025-02-01","Asia Pacific","Accessories","Power Unit",2667,23],["2025-02-01","Latin America","Hardware","Edge Router",3560,9],["2025-02-01","Latin America","Hardware","Smart Switch",2080,8],["2025-02-01","Latin America","Hardware","Access Point",1973,11],["2025-02-01","Latin America","Software","Analytics Suite",1813,18],["2025-02-01","Latin America","Software","Security Agent",852,14],["2025-02-01","Latin America","Software","Backup Manager",661,15],["2025-02-01","Latin America","Services","Onboarding Pack",15398,10],["2025-02-01","Latin America","Services","Premium Support",5356,8],["2025-02-01","Latin America","Services","Training Day",5335,6],["2025-02-01","Latin America","Accessories","Rack Kit",591,9],["2025-02-01","Latin America","Accessories","Cable Bundle",118,5],["2025-02-01","Latin America","Accessories","Power Unit",1557,13],["2025-03-01","North America","Hardware","Edge Router",12005,29],["2025-03-01","North America","Hardware","Smart Switch",7899,29],["2025-03-01","North America","Hardware","Access Point",8993,52],["2025-03-01","North America","Software","Analytics Suite",6026,65],["2025-03-01","North America","Software","Security Agent",3339,57],["2025-03-01","North America","Software","Backup Manager",2398,50],["2025-03-01","North America","Services","Onboarding Pack",52040,33],["2025-03-01","North America","Services","Premium Support",32680,46],["2025-03-01","North America","Services","Training Day",33210,39],["2025-03-01","North America","Accessories","Rack Kit",1735,24],["2025-03-01","North America","Accessories","Cable Bundle",975,39],["2025-03-01","North America","Accessories","Power Unit",3039,24],["2025-03-01","Europe","Hardware","Edge Router",11119,27],["2025-03-01","Europe","Hardware","Smart Switch",8160,33],["2025-03-01","Europe","Hardware","Access Point",4411,26],["2025-03-01","Europe","Software","Analytics Suite",3527,38],["2025-03-01","Europe","Software","Security Agent",2310,40],["2025-03-01","Europe","Software","Backup Manager",1730,41],["2025-03-01","Europe","Services","Onboarding Pack",48649,32],["2025-03-01","Europe","Services","Premium Support",17465,26],["2025-03-01","Europe","Services","Training Day",17613,21],["2025-03-01","Europe","Accessories","Rack Kit",2242,30],["2025-03-01","Europe","Accessories","Cable Bundle",660,28],["2025-03-01","Europe","Accessories","Power Unit",3554,29],["2025-03-01","Asia Pacific","Hardware","Edge Router",8647,22],["2025-03-01","Asia Pacific","Hardware","Smart Switch",5218,20],["2025-03-01","Asia Pacific","Hardware","Access Point",3208,18],["2025-03-01","Asia Pacific","Software","Analytics Suite",3780,39],["2025-03-01","Asia Pacific","Software","Security Agent",1358,23],["2025-03-01","Asia Pacific","Software","Backup Manager",1569,35],["2025-03-01","Asia Pacific","Services","Onboarding Pack",47521,31],["2025-03-01","Asia Pacific","Services","Premium Support",17856,25],["2025-03-01","Asia Pacific","Services","Training Day",13739,16],["2025-03-01","Asia Pacific","Accessories","Rack Kit",2009,29],["2025-03-01","Asia Pacific","Accessories","Cable Bundle",648,26],["2025-03-01","Asia Pacific","Accessories","Power Unit",2147,17],["2025-03-01","Latin America","Hardware","Edge Router",4373,10],["2025-03-01","Latin America","Hardware","Smart Switch",2455,9],["2025-03-01","Latin America","Hardware","Access Point",1847,10],["2025-03-01","Latin America","Software","Analytics Suite",1610,17],["2025-03-01","Latin America","Software","Security Agent",999,16],["2025-03-01","Latin America","Software","Backup Manager",954,22],["2025-03-01","Latin America","Services","Onboarding Pack",7757,5],["2025-03-01","Latin America","Services","Premium Support",6945,10],["2025-03-01","Latin America","Services","Training Day",9192,10],["2025-03-01","Latin America","Accessories","Rack Kit",837,12],["2025-03-01","Latin America","Accessories","Cable Bundle",312,12],["2025-03-01","Latin America","Accessories","Power Unit",1243,10],["2025-04-01","North America","Hardware","Edge Router",13925,33],["2025-04-01","North America","Hardware","Smart Switch",7586,30],["2025-04-01","North America","Hardware","Access Point",5254,30],["2025-04-01","North America","Software","Analytics Suite",4872,53],["2025-04-01","North America","Software","Security Agent",4272,70],["2025-04-01","North America","Software","Backup Manager",2675,58],["2025-04-01","North America","Services","Onboarding Pack",69708,49],["2025-04-01","North America","Services","Premium Support",24614,34],["2025-04-01","North America","Services","Training Day",24660,28],["2025-04-01","North America","Accessories","Rack Kit",1447,21],["2025-04-01","North America","Accessories","Cable Bundle",773,29],["2025-04-01","North America","Accessories","Power Unit",5838,51],["2025-04-01","Europe","Hardware","Edge Router",13738,32],["2025-04-01","Europe","Hardware","Smart Switch",7305,29],["2025-04-01","Europe","Hardware","Access Point",4720,25],["2025-04-01","Europe","Software","Analytics Suite",3506,37],["2025-04-01","Europe","Software","Security Agent",2970,50],["2025-04-01","Europe","Software","Backup Manager",1748,40],["2025-04-01","Europe","Services","Onboarding Pack",60250,38],["2025-04-01","Europe","Services","Premium Support",21721,32],["2025-04-01","Europe","Services","Training Day",16624,19],["2025-04-01","Europe","Accessories","Rack Kit",1833,28],["2025-04-01","Europe","Accessories","Cable Bundle",890,35],["2025-04-01","Europe","Accessories","Power Unit",4757,38],["2025-04-01","Asia Pacific","Hardware","Edge Router",10523,26],["2025-04-01","Asia Pacific","Hardware","Smart Switch",8442,32],["2025-04-01","Asia Pacific","Hardware","Access Point",3199,19],["2025-04-01","Asia Pacific","Software","Analytics Suite",3776,38],["2025-04-01","Asia Pacific","Software","Security Agent",1690,29],["2025-04-01","Asia Pacific","Software","Backup Manager",1069,25],["2025-04-01","Asia Pacific","Services","Onboarding Pack",30002,21],["2025-04-01","Asia Pacific","Services","Premium Support",17618,25],["2025-04-01","Asia Pacific","Services","Training Day",25733,28],["2025-04-01","Asia Pacific","Accessories","Rack Kit",1584,23],["2025-04-01","Asia Pacific","Accessories","Cable Bundle",573,24],["2025-04-01","Asia Pacific","Accessories","Power Unit",2176,17],["2025-04-01","Latin America","Hardware","Edge Router",4675,11],["2025-04-01","Latin America","Hardware","Smart Switch",2185,9],["2025-04-01","Latin America","Hardware","Access Point",1706,9],["2025-04-01","Latin America","Software","Analytics Suite",2184,22],["2025-04-01","Latin America","Software","Security Agent",1297,22],["2025-04-01","Latin America","Software","Backup Manager",419,10],["2025-04-01","Latin America","Services","Onboarding Pack",22417,16],["2025-04-01","Latin America","Services","Premium Support",14106,19],["2025-04-01","Latin America","Services","Training Day",11376,13],["2025-04-01","Latin America","Accessories","Rack Kit",1047,15],["2025-04-01","Latin America","Accessories","Cable Bundle",189,8],["2025-04-01","Latin America","Accessories","Power Unit",1235,10],["2025-05-01","North America","Hardware","Edge Router",13643,34],["2025-05-01","North America","Hardware","Smart Switch",11560,45],["2025-05-01","North America","Hardware","Access Point",8233,43],["2025-05-01","North America","Software","Analytics Suite",4815,49],["2025-05-01","North America","Software","Security Agent",4338,73],["2025-05-01","North America","Software","Backup Manager",3028,72],["2025-05-01","North America","Services","Onboarding Pack",74616,50],["2025-05-01","North America","Services","Premium Support",22926,32],["2025-05-01","North America","Services","Training Day",32781,38],["2025-05-01","North America","Accessories","Rack Kit",4256,63],["2025-05-01","North America","Accessories","Cable Bundle",1146,45],["2025-05-01","North America","Accessories","Power Unit",2953,25],["2025-05-01","Europe","Hardware","Edge Router",10651,25],["2025-05-01","Europe","Hardware","Smart Switch",7639,28],["2025-05-01","Europe","Hardware","Access Point",6522,34],["2025-05-01","Europe","Software","Analytics Suite",4873,49],["2025-05-01","Europe","Software","Security Agent",3695,63],["2025-05-01","Europe","Software","Backup Manager",2141,47],["2025-05-01","Europe","Services","Onboarding Pack",53944,36],["2025-05-01","Europe","Services","Premium Support",26534,40],["2025-05-01","Europe","Services","Training Day",29995,32],["2025-05-01","Europe","Accessories","Rack Kit",1829,27],["2025-05-01","Europe","Accessories","Cable Bundle",1011,41],["2025-05-01","Europe","Accessories","Power Unit",4297,35],["2025-05-01","Asia Pacific","Hardware","Edge Router",8912,20],["2025-05-01","Asia Pacific","Hardware","Smart Switch",6871,28],["2025-05-01","Asia Pacific","Hardware","Access Point",4153,24],["2025-05-01","Asia Pacific","Software","Analytics Suite",3433,38],["2025-05-01","Asia Pacific","Software","Security Agent",2856,46],["2025-05-01","Asia Pacific","Software","Backup Manager",1922,41],["2025-05-01","Asia Pacific","Services","Onboarding Pack",41336,27],["2025-05-01","Asia Pacific","Services","Premium Support",19578,28],["2025-05-01","Asia Pacific","Services","Training Day",22886,26],["2025-05-01","Asia Pacific","Accessories","Rack Kit",1638,24],["2025-05-01","Asia Pacific","Accessories","Cable Bundle",817,32],["2025-05-01","Asia Pacific","Accessories","Power Unit",2938,23],["2025-05-01","Latin America","Hardware","Edge Router",6213,15],["2025-05-01","Latin America","Hardware","Smart Switch",3923,15],["2025-05-01","Latin America","Hardware","Access Point",2203,12],["2025-05-01","Latin America","Software","Analytics Suite",2358,24],["2025-05-01","Latin America","Software","Security Agent",1370,23],["2025-05-01","Latin America","Software","Backup Manager",879,19],["2025-05-01","Latin America","Services","Onboarding Pack",19215,12],["2025-05-01","Latin America","Services","Premium Support",9605,14],["2025-05-01","Latin America","Services","Training Day",10866,12],["2025-05-01","Latin America","Accessories","Rack Kit",898,13],["2025-05-01","Latin America","Accessories","Cable Bundle",382,16],["2025-05-01","Latin America","Accessories","Power Unit",1760,14],["2025-06-01","North America","Hardware","Edge Router",19522,45],["2025-06-01","North America","Hardware","Smart Switch",12574,50],["2025-06-01","North America","Hardware","Access Point",9658,53],["2025-06-01","North America","Software","Analytics Suite",6891,76],["2025-06-01","North America","Software","Security Agent",3859,62],["2025-06-01","North America","Software","Backup Manager",3097,69],["2025-06-01","North America","Services","Onboarding Pack",69822,49],["2025-06-01","North America","Services","Premium Support",34925,48],["2025-06-01","North America","Services","Training Day",36502,41],["2025-06-01","North America","Accessories","Rack Kit",2329,35],["2025-06-01","North America","Accessories","Cable Bundle",526,22],["2025-06-01","North America","Accessories","Power Unit",3990,34],["2025-06-01","Europe","Hardware","Edge Router",14614,36],["2025-06-01","Europe","Hardware","Smart Switch",9463,37],["2025-06-01","Europe","Hardware","Access Point",5718,31],["2025-06-01","Europe","Software","Analytics Suite",4914,54],["2025-06-01","Europe","Software","Security Agent",1970,33],["2025-06-01","Europe","Software","Backup Manager",2382,56],["2025-06-01","Europe","Services","Onboarding Pack",46274,29],["2025-06-01","Europe","Services","Premium Support",29228,40],["2025-06-01","Europe","Services","Training Day",38823,42],["2025-06-01","Europe","Accessories","Rack Kit",2808,43],["2025-06-01","Europe","Accessories","Cable Bundle",1050,44],["2025-06-01","Europe","Accessories","Power Unit",4708,37],["2025-06-01","Asia Pacific","Hardware","Edge Router",10980,27],["2025-06-01","Asia Pacific","Hardware","Smart Switch",8669,32],["2025-06-01","Asia Pacific","Hardware","Access Point",3763,22],["2025-06-01","Asia Pacific","Software","Analytics Suite",3903,39],["2025-06-01","Asia Pacific","Software","Security Agent",2313,38],["2025-06-01","Asia Pacific","Software","Backup Manager",2268,48],["2025-06-01","Asia Pacific","Services","Onboarding Pack",41680,27],["2025-06-01","Asia Pacific","Services","Premium Support",17475,26],["2025-06-01","Asia Pacific","Services","Training Day",23769,26],["2025-06-01","Asia Pacific","Accessories","Rack Kit",1996,28],["2025-06-01","Asia Pacific","Accessories","Cable Bundle",748,29],["2025-06-01","Asia Pacific","Accessories","Power Unit",2587,22],["2025-06-01","Latin America","Hardware","Edge Router",5092,13],["2025-06-01","Latin America","Hardware","Smart Switch",3764,14],["2025-06-01","Latin America","Hardware","Access Point",2037,11],["2025-06-01","Latin America","Software","Analytics Suite",2014,20],["2025-06-01","Latin America","Software","Security Agent",1204,19],["2025-06-01","Latin America","Software","Backup Manager",618,13],["2025-06-01","Latin America","Services","Onboarding Pack",20538,13],["2025-06-01","Latin America","Services","Premium Support",7914,12],["2025-06-01","Latin America","Services","Training Day",14356,15],["2025-06-01","Latin America","Accessories","Rack Kit",464,7],["2025-06-01","Latin America","Accessories","Cable Bundle",306,13],["2025-06-01","Latin America","Accessories","Power Unit",1644,14],["2025-07-01","North America","Hardware","Edge Router",13527,32],["2025-07-01","North America","Hardware","Smart Switch",14166,51],["2025-07-01","North America","Hardware","Access Point",6159,34],["2025-07-01","North America","Software","Analytics Suite",7703,79],["2025-07-01","North America","Software","Security Agent",3209,51],["2025-07-01","North America","Software","Backup Manager",2449,51],["2025-07-01","North America","Services","Onboarding Pack",68913,44],["2025-07-01","North America","Services","Premium Support",25388,34],["2025-07-01","North America","Services","Training Day",39935,43],["2025-07-01","North America","Accessories","Rack Kit",2435,37],["2025-07-01","North America","Accessories","Cable Bundle",1163,47],["2025-07-01","North America","Accessories","Power Unit",3382,30],["2025-07-01","Europe","Hardware","Edge Router",11566,27],["2025-07-01","Europe","Hardware","Smart Switch",7897,31],["2025-07-01","Europe","Hardware","Access Point",7958,44],["2025-07-01","Europe","Software","Analytics Suite",4886,52],["2025-07-01","Europe","Software","Security Agent",3612,63],["2025-07-01","Europe","Software","Backup Manager",2421,55],["2025-07-01","Europe","Services","Onboarding Pack",68677,43],["2025-07-01","Europe","Services","Premium Support",26680,38],["2025-07-01","Europe","Services","Training Day",36648,39],["2025-07-01","Europe","Accessories","Rack Kit",2467,33],["2025-07-01","Europe","Accessories","Cable Bundle",787,33],["2025-07-01","Europe","Accessories","Power Unit",3954,34],["2025-07-01","Asia Pacific","Hardware","Edge Router",13306,33],["2025-07-01","Asia Pacific","Hardware","Smart Switch",5246,21],["2025-07-01","Asia Pacific","Hardware","Access Point",4613,26],["2025-07-01","Asia Pacific","Software","Analytics Suite",2079,23],["2025-07-01","Asia Pacific","Software","Security Agent",3222,53],["2025-07-01","Asia Pacific","Software","Backup Manager",1980,42],["2025-07-01","Asia Pacific","Services","Onboarding Pack",28582,20],["2025-07-01","Asia Pacific","Services","Premium Support",22122,31],["2025-07-01","Asia Pacific","Services","Training Day",21900,23],["2025-07-01","Asia Pacific","Accessories","Rack Kit",2050,29],["2025-07-01","Asia Pacific","Accessories","Cable Bundle",561,23],["2025-07-01","Asia Pacific","Accessories","Power Unit",3210,26],["2025-07-01","Latin America","Hardware","Edge Router",5616,13],["2025-07-01","Latin America","Hardware","Smart Switch",3666,14],["2025-07-01","Latin America","Hardware","Access Point",2768,15],["2025-07-01","Latin America","Software","Analytics Suite",1809,18],["2025-07-01","Latin America","Software","Security Agent",1075,17],["2025-07-01","Latin America","Software","Backup Manager",620,13],["2025-07-01","Latin America","Services","Onboarding Pack",27438,18],["2025-07-01","Latin America","Services","Premium Support",10078,14],["2025-07-01","Latin America","Services","Training Day",10966,13],["2025-07-01","Latin America","Accessories","Rack Kit",800,11],["2025-07-01","Latin America","Accessories","Cable Bundle",432,18],["2025-07-01","Latin America","Accessories","Power Unit",1601,14],["2025-08-01","North America","Hardware","Edge Router",17372,40],["2025-08-01","North America","Hardware","Smart Switch",12744,48],["2025-08-01","North America","Hardware","Access Point",8610,47],["2025-08-01","North America","Software","Analytics Suite",5138,53],["2025-08-01","North America","Software","Security Agent",4332,71],["2025-08-01","North America","Software","Backup Manager",3226,73],["2025-08-01","North America","Services","Onboarding Pack",53261,37],["2025-08-01","North America","Services","Premium Support",27641,41],["2025-08-01","North America","Services","Training Day",32749,38],["2025-08-01","North America","Accessories","Rack Kit",3021,41],["2025-08-01","North America","Accessories","Cable Bundle",1263,48],["2025-08-01","North America","Accessories","Power Unit",4837,39],["2025-08-01","Europe","Hardware","Edge Router",17863,42],["2025-08-01","Europe","Hardware","Smart Switch",7994,33],["2025-08-01","Europe","Hardware","Access Point",4845,26],["2025-08-01","Europe","Software","Analytics Suite",5133,53],["2025-08-01","Europe","Software","Security Agent",2826,50],["2025-08-01","Europe","Software","Backup Manager",1737,39],["2025-08-01","Europe","Services","Onboarding Pack",63712,42],["2025-08-01","Europe","Services","Premium Support",18652,27],["2025-08-01","Europe","Services","Training Day",30559,36],["2025-08-01","Europe","Accessories","Rack Kit",1264,19],["2025-08-01","Europe","Accessories","Cable Bundle",840,32],["2025-08-01","Europe","Accessories","Power Unit",3093,25],["2025-08-01","Asia Pacific","Hardware","Edge Router",6509,16],["2025-08-01","Asia Pacific","Hardware","Smart Switch",5199,20],["2025-08-01","Asia Pacific","Hardware","Access Point",4192,24],["2025-08-01","Asia Pacific","Software","Analytics Suite",3345,35],["2025-08-01","Asia Pacific","Software","Security Agent",2572,43],["2025-08-01","Asia Pacific","Software","Backup Manager",1575,34],["2025-08-01","Asia Pacific","Services","Onboarding Pack",45950,29],["2025-08-01","Asia Pacific","Services","Premium Support",19543,28],["2025-08-01","Asia Pacific","Services","Training Day",29608,32],["2025-08-01","Asia Pacific","Accessories","Rack Kit",2109,32],["2025-08-01","Asia Pacific","Accessories","Cable Bundle",288,12],["2025-08-01","Asia Pacific","Accessories","Power Unit",2555,20],["2025-08-01","Latin America","Hardware","Edge Router",4678,11],["2025-08-01","Latin America","Hardware","Smart Switch",3444,14],["2025-08-01","Latin America","Hardware","Access Point",2728,16],["2025-08-01","Latin America","Software","Analytics Suite",1617,17],["2025-08-01","Latin America","Software","Security Agent",1033,17],["2025-08-01","Latin America","Software","Backup Manager",634,14],["2025-08-01","Latin America","Services","Onboarding Pack",24793,16],["2025-08-01","Latin America","Services","Premium Support",6672,10],["2025-08-01","Latin America","Services","Training Day",15355,17],["2025-08-01","Latin America","Accessories","Rack Kit",1010,15],["2025-08-01","Latin America","Accessories","Cable Bundle",364,14],["2025-08-01","Latin America","Accessories","Power Unit",1385,11],["2025-09-01","North America","Hardware","Edge Router",19377,47],["2025-09-01","North America","Hardware","Smart Switch",13728,50],["2025-09-01","North America","Hardware","Access Point",10367,54],["2025-09-01","North America","Software","Analytics Suite",4118,41],["2025-09-01","North America","Software","Security Agent",4448,74],["2025-09-01","North America","Software","Backup Manager",2279,52],["2025-09-01","North America","Services","Onboarding Pack",66642,46],["2025-09-01","North America","Services","Premium Support",28138,43],["2025-09-01","North America","Services","Training Day",29439,35],["2025-09-01","North America","Accessories","Rack Kit",3423,48],["2025-09-01","North America","Accessories","Cable Bundle",975,41],["2025-09-01","North America","Accessories","Power Unit",5117,41],["2025-09-01","Europe","Hardware","Edge Router",11173,28],["2025-09-01","Europe","Hardware","Smart Switch",9906,39],["2025-09-01","Europe","Hardware","Access Point",5211,28],["2025-09-01","Europe","Software","Analytics Suite",5460,61],["2025-09-01","Europe","Software","Security Agent",2805,47],["2025-09-01","Europe","Software","Backup Manager",2405,52],["2025-09-01","Europe","Services","Onboarding Pack",51847,36],["2025-09-01","Europe","Services","Premium Support",22818,31],["2025-09-01","Europe","Services","Training Day",32630,34],["2025-09-01","Europe","Accessories","Rack Kit",1913,27],["2025-09-01","Europe","Accessories","Cable Bundle",841,35],["2025-09-01","Europe","Accessories","Power Unit",3492,28],["2025-09-01","Asia Pacific","Hardware","Edge Router",8612,20],["2025-09-01","Asia Pacific","Hardware","Smart Switch",6593,24],["2025-09-01","Asia Pacific","Hardware","Access Point",4290,24],["2025-09-01","Asia Pacific","Software","Analytics Suite",3200,36],["2025-09-01","Asia Pacific","Software","Security Agent",2424,43],["2025-09-01","Asia Pacific","Software","Backup Manager",1560,36],["2025-09-01","Asia Pacific","Services","Onboarding Pack",31503,20],["2025-09-01","Asia Pacific","Services","Premium Support",19731,27],["2025-09-01","Asia Pacific","Services","Training Day",25162,27],["2025-09-01","Asia Pacific","Accessories","Rack Kit",2135,30],["2025-09-01","Asia Pacific","Accessories","Cable Bundle",630,25],["2025-09-01","Asia Pacific","Accessories","Power Unit",2952,24],["2025-09-01","Latin America","Hardware","Edge Router",5076,12],["2025-09-01","Latin America","Hardware","Smart Switch",4067,15],["2025-09-01","Latin America","Hardware","Access Point",2687,14],["2025-09-01","Latin America","Software","Analytics Suite",1618,17],["2025-09-01","Latin America","Software","Security Agent",1068,17],["2025-09-01","Latin America","Software","Backup Manager",937,22],["2025-09-01","Latin America","Services","Onboarding Pack",24439,17],["2025-09-01","Latin America","Services","Premium Support",9274,14],["2025-09-01","Latin America","Services","Training Day",13686,16],["2025-09-01","Latin America","Accessories","Rack Kit",613,9],["2025-09-01","Latin America","Accessories","Cable Bundle",336,13],["2025-09-01","Latin America","Accessories","Power Unit",1399,11],["2025-10-01","North America","Hardware","Edge Router",17806,41],["2025-10-01","North America","Hardware","Smart Switch",8912,36],["2025-10-01","North America","Hardware","Access Point",8733,47],["2025-10-01","North America","Software","Analytics Suite",4235,47],["2025-10-01","North America","Software","Security Agent",3310,56],["2025-10-01","North America","Software","Backup Manager",3318,72],["2025-10-01","North America","Services","Onboarding Pack",66892,46],["2025-10-01","North America","Services","Premium Support",31769,44],["2025-10-01","North America","Services","Training Day",37655,43],["2025-10-01","North America","Accessories","Rack Kit",1674,23],["2025-10-01","North America","Accessories","Cable Bundle",1223,51],["2025-10-01","North America","Accessories","Power Unit",4159,36],["2025-10-01","Europe","Hardware","Edge Router",13788,33],["2025-10-01","Europe","Hardware","Smart Switch",7452,28],["2025-10-01","Europe","Hardware","Access Point",4573,25],["2025-10-01","Europe","Software","Analytics Suite",4437,48],["2025-10-01","Europe","Software","Security Agent",3344,54],["2025-10-01","Europe","Software","Backup Manager",1200,28],["2025-10-01","Europe","Services","Onboarding Pack",46933,30],["2025-10-01","Europe","Services","Premium Support",20692,31],["2025-10-01","Europe","Services","Training Day",29478,34],["2025-10-01","Europe","Accessories","Rack Kit",2048,28],["2025-10-01","Europe","Accessories","Cable Bundle",550,23],["2025-10-01","Europe","Accessories","Power Unit",3516,30],["2025-10-01","Asia Pacific","Hardware","Edge Router",11034,26],["2025-10-01","Asia Pacific","Hardware","Smart Switch",7481,29],["2025-10-01","Asia Pacific","Hardware","Access Point",2058,12],["2025-10-01","Asia Pacific","Software","Analytics Suite",2460,27],["2025-10-01","Asia Pacific","Software","Security Agent",1797,29],["2025-10-01","Asia Pacific","Software","Backup Manager",1859,43],["2025-10-01","Asia Pacific","Services","Onboarding Pack",36712,24],["2025-10-01","Asia Pacific","Services","Premium Support",11834,16],["2025-10-01","Asia Pacific","Services","Training Day",27836,33],["2025-10-01","Asia Pacific","Accessories","Rack Kit",2478,38],["2025-10-01","Asia Pacific","Accessories","Cable Bundle",684,29],["2025-10-01","Asia Pacific","Accessories","Power Unit",2688,24],["2025-10-01","Latin America","Hardware","Edge Router",3638,9],["2025-10-01","Latin America","Hardware","Smart Switch",1565,6],["2025-10-01","Latin America","Hardware","Access Point",2894,16],["2025-10-01","Latin America","Software","Analytics Suite",2113,22],["2025-10-01","Latin America","Software","Security Agent",1108,18],["2025-10-01","Latin America","Software","Backup Manager",1040,24],["2025-10-01","Latin America","Services","Onboarding Pack",23046,15],["2025-10-01","Latin America","Services","Premium Support",5312,8],["2025-10-01","Latin America","Services","Training Day",9415,11],["2025-10-01","Latin America","Accessories","Rack Kit",1248,17],["2025-10-01","Latin America","Accessories","Cable Bundle",383,16],["2025-10-01","Latin America","Accessories","Power Unit",1459,12],["2025-11-01","North America","Hardware","Edge Router",10053,23],["2025-11-01","North America","Hardware","Smart Switch",6337,26],["2025-11-01","North America","Hardware","Access Point",9225,48],["2025-11-01","North America","Software","Analytics Suite",6682,71],["2025-11-01","North America","Software","Security Agent",4516,73],["2025-11-01","North America","Software","Backup Manager",2551,54],["2025-11-01","North America","Services","Onboarding Pack",51478,34],["2025-11-01","North America","Services","Premium Support",23964,36],["2025-11-01","North America","Services","Training Day",30728,35],["2025-11-01","North America","Accessories","Rack Kit",1930,29],["2025-11-01","North America","Accessories","Cable Bundle",758,32],["2025-11-01","North America","Accessories","Power Unit",5081,42],["2025-11-01","Europe","Hardware","Edge Router",12255,29],["2025-11-01","Europe","Hardware","Smart Switch",7159,29],["2025-11-01","Europe","Hardware","Access Point",6872,40],["2025-11-01","Europe","Software","Analytics Suite",5050,50],["2025-11-01","Europe","Software","Security Agent",2415,39],["2025-11-01","Europe","Software","Backup Manager",1765,41],["2025-11-01","Europe","Services","Onboarding Pack",47267,30],["2025-11-01","Europe","Services","Premium Support",24643,34],["2025-11-01","Europe","Services","Training Day",30695,32],["2025-11-01","Europe","Accessories","Rack Kit",2424,35],["2025-11-01","Europe","Accessories","Cable Bundle",749,32],["2025-11-01","Europe","Accessories","Power Unit",3578,32],["2025-11-01","Asia Pacific","Hardware","Edge Router",5439,13],["2025-11-01","Asia Pacific","Hardware","Smart Switch",4615,19],["2025-11-01","Asia Pacific","Hardware","Access Point",4993,28],["2025-11-01","Asia Pacific","Software","Analytics Suite",4102,44],["2025-11-01","Asia Pacific","Software","Security Agent",2723,44],["2025-11-01","Asia Pacific","Software","Backup Manager",1597,34],["2025-11-01","Asia Pacific","Services","Onboarding Pack",32685,23],["2025-11-01","Asia Pacific","Services","Premium Support",9760,14],["2025-11-01","Asia Pacific","Services","Training Day",19093,20],["2025-11-01","Asia Pacific","Accessories","Rack Kit",1255,17],["2025-11-01","Asia Pacific","Accessories","Cable Bundle",607,24],["2025-11-01","Asia Pacific","Accessories","Power Unit",1127,10],["2025-11-01","Latin America","Hardware","Edge Router",3141,7],["2025-11-01","Latin America","Hardware","Smart Switch",2456,10],["2025-11-01","Latin America","Hardware","Access Point",1948,11],["2025-11-01","Latin America","Software","Analytics Suite",2059,21],["2025-11-01","Latin America","Software","Security Agent",1018,18],["2025-11-01","Latin America","Software","Backup Manager",1049,24],["2025-11-01","Latin America","Services","Onboarding Pack",21484,14],["2025-11-01","Latin America","Services","Premium Support",5664,8],["2025-11-01","Latin America","Services","Training Day",8450,9],["2025-11-01","Latin America","Accessories","Rack Kit",515,7],["2025-11-01","Latin America","Accessories","Cable Bundle",288,11],["2025-11-01","Latin America","Accessories","Power Unit",1289,11],["2025-12-01","North America","Hardware","Edge Router",22565,51],["2025-12-01","North America","Hardware","Smart Switch",8710,35],["2025-12-01","North America","Hardware","Access Point",5702,30],["2025-12-01","North America","Software","Analytics Suite",7032,70],["2025-12-01","North America","Software","Security Agent",2233,39],["2025-12-01","North America","Software","Backup Manager",2586,60],["2025-12-01","North America","Services","Onboarding Pack",55424,37],["2025-12-01","North America","Services","Premium Support",21342,29],["2025-12-01","North America","Services","Training Day",38401,42],["2025-12-01","North America","Accessories","Rack Kit",2472,36],["2025-12-01","North America","Accessories","Cable Bundle",957,37],["2025-12-01","North America","Accessories","Power Unit",5677,46],["2025-12-01","Europe","Hardware","Edge Router",15790,39],["2025-12-01","Europe","Hardware","Smart Switch",8755,33],["2025-12-01","Europe","Hardware","Access Point",4572,24],["2025-12-01","Europe","Software","Analytics Suite",4768,52],["2025-12-01","Europe","Software","Security Agent",2018,36],["2025-12-01","Europe","Software","Backup Manager",2570,59],["2025-12-01","Europe","Services","Onboarding Pack",35985,25],["2025-12-01","Europe","Services","Premium Support",21121,30],["2025-12-01","Europe","Services","Training Day",27308,29],["2025-12-01","Europe","Accessories","Rack Kit",1754,26],["2025-12-01","Europe","Accessories","Cable Bundle",445,19],["2025-12-01","Europe","Accessories","Power Unit",3381,29],["2025-12-01","Asia Pacific","Hardware","Edge Router",15837,38],["2025-12-01","Asia Pacific","Hardware","Smart Switch",6853,25],["2025-12-01","Asia Pacific","Hardware","Access Point",3606,20],["2025-12-01","Asia Pacific","Software","Analytics Suite",2583,28],["2025-12-01","Asia Pacific","Software","Security Agent",2206,37],["2025-12-01","Asia Pacific","Software","Backup Manager",2580,54],["2025-12-01","Asia Pacific","Services","Onboarding Pack",35078,23],["2025-12-01","Asia Pacific","Services","Premium Support",13038,20],["2025-12-01","Asia Pacific","Services","Training Day",11573,13],["2025-12-01","Asia Pacific","Accessories","Rack Kit",1845,27],["2025-12-01","Asia Pacific","Accessories","Cable Bundle",544,21],["2025-12-01","Asia Pacific","Accessories","Power Unit",3683,29],["2025-12-01","Latin America","Hardware","Edge Router",4720,11],["2025-12-01","Latin America","Hardware","Smart Switch",3550,13],["2025-12-01","Latin America","Hardware","Access Point",1952,11],["2025-12-01","Latin America","Software","Analytics Suite",1260,14],["2025-12-01","Latin America","Software","Security Agent",1033,17],["2025-12-01","Latin America","Software","Backup Manager",575,13],["2025-12-01","Latin America","Services","Onboarding Pack",10169,7],["2025-12-01","Latin America","Services","Premium Support",7251,10],["2025-12-01","Latin America","Services","Training Day",8804,10],["2025-12-01","Latin America","Accessories","Rack Kit",669,9],["2025-12-01","Latin America","Accessories","Cable Bundle",244,10],["2025-12-01","Latin America","Accessories","Power Unit",1790,14]];
+        const DATA = RAW.map(r => ({ date: r[0], region: r[1], category: r[2], product: r[3], revenue: r[4], orders: r[5] }));
+
+        const COLORS = ['#4C72B0', '#DD8452', '#55A868', '#C44E52', '#8172B3', '#937860'];
+
+        function formatValue(value, format) {
+            switch (format) {
+                case 'currency':
+                    if (value >= 1e6) return `$${(value / 1e6).toFixed(1)}M`;
+                    if (value >= 1e3) return `$${(value / 1e3).toFixed(1)}K`;
+                    return `$${value.toFixed(0)}`;
+                case 'percent':
+                    return `${value.toFixed(1)}%`;
+                case 'number':
+                    if (value >= 1e6) return `${(value / 1e6).toFixed(1)}M`;
+                    if (value >= 1e3) return `${(value / 1e3).toFixed(1)}K`;
+                    return value.toLocaleString();
+                default:
+                    return value.toString();
+            }
+        }
+
+        function renderKPI(elementId, value, previousValue, format = 'number') {
+            const el = document.getElementById(elementId);
+            const changeEl = document.getElementById(elementId + '-change');
+
+            // Format the value
+            el.textContent = formatValue(value, format);
+
+            // Calculate and display change
+            if (previousValue && previousValue !== 0) {
+                const pctChange = ((value - previousValue) / previousValue) * 100;
+                const sign = pctChange >= 0 ? '+' : '';
+                changeEl.textContent = `${sign}${pctChange.toFixed(1)}% vs prior period`;
+                changeEl.className = `kpi-change ${pctChange >= 0 ? 'positive' : 'negative'}`;
+            } else {
+                changeEl.textContent = '';
+                changeEl.className = 'kpi-change';
+            }
+        }
+
+        function cssVar(name) {
+            return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+        }
+
+        function applyChartTheme() {
+            Chart.defaults.color = cssVar('--text-secondary');
+            Chart.defaults.borderColor = cssVar('--border-soft');
+        }
+
+        function createLineChart(canvasId, labels, datasets) {
+            const ctx = document.getElementById(canvasId).getContext('2d');
+            return new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: datasets.map((ds, i) => ({
+                        label: ds.label,
+                        data: ds.data,
+                        borderColor: COLORS[i % COLORS.length],
+                        backgroundColor: COLORS[i % COLORS.length] + '20',
+                        borderWidth: 2,
+                        fill: ds.fill || false,
+                        tension: 0.3,
+                        pointRadius: 3,
+                        pointHoverRadius: 6,
+                    }))
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: {
+                        mode: 'index',
+                        intersect: false,
+                    },
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                            labels: { usePointStyle: true, padding: 20 }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return `${context.dataset.label}: ${formatValue(context.parsed.y, 'currency')}`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: { display: false }
+                        },
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function(value) {
+                                    return formatValue(value, 'currency');
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function createBarChart(canvasId, labels, data, options = {}) {
+            const ctx = document.getElementById(canvasId).getContext('2d');
+            const isHorizontal = options.horizontal || labels.length > 8;
+
+            return new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: options.label || 'Value',
+                        data: data,
+                        backgroundColor: options.colors || COLORS.map(c => c + 'CC'),
+                        borderColor: options.colors || COLORS,
+                        borderWidth: 1,
+                        borderRadius: 4,
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    indexAxis: isHorizontal ? 'y' : 'x',
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return formatValue(context.parsed[isHorizontal ? 'x' : 'y'], options.format || 'number');
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            beginAtZero: true,
+                            grid: { display: isHorizontal },
+                            ticks: isHorizontal ? {
+                                callback: function(value) {
+                                    return formatValue(value, options.format || 'number');
+                                }
+                            } : {}
+                        },
+                        y: {
+                            beginAtZero: !isHorizontal,
+                            grid: { display: !isHorizontal },
+                            ticks: !isHorizontal ? {
+                                callback: function(value) {
+                                    return formatValue(value, options.format || 'number');
+                                }
+                            } : {}
+                        }
+                    }
+                }
+            });
+        }
+
+        function createDoughnutChart(canvasId, labels, data) {
+            const ctx = document.getElementById(canvasId).getContext('2d');
+            return new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        data: data,
+                        backgroundColor: COLORS.map(c => c + 'CC'),
+                        borderColor: cssVar('--bg-card'),
+                        borderWidth: 2,
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '60%',
+                    plugins: {
+                        legend: {
+                            position: 'right',
+                            labels: { usePointStyle: true, padding: 15 }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                    const pct = ((context.parsed / total) * 100).toFixed(1);
+                                    return `${context.label}: ${formatValue(context.parsed, 'currency')} (${pct}%)`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function updateChart(chart, newLabels, newData) {
+            chart.data.labels = newLabels;
+
+            if (Array.isArray(newData[0])) {
+                // Multiple datasets
+                newData.forEach((data, i) => {
+                    chart.data.datasets[i].data = data;
+                });
+            } else {
+                chart.data.datasets[0].data = newData;
+            }
+
+            chart.update('none'); // 'none' disables animation for instant update
+        }
+
+        function populateFilter(selectId, data, field) {
+            const select = document.getElementById(selectId);
+            const values = [...new Set(data.map(d => d[field]))].sort();
+
+            // Keep the "All" option, add unique values
+            values.forEach(val => {
+                const option = document.createElement('option');
+                option.value = val;
+                option.textContent = val;
+                select.appendChild(option);
+            });
+        }
+
+        function getFilterValue(selectId) {
+            const val = document.getElementById(selectId).value;
+            return val === 'all' ? null : val;
+        }
+
+        function sumBy(rows, keyFn, valueField) {
+            const out = new Map();
+            rows.forEach(r => out.set(keyFn(r), (out.get(keyFn(r)) || 0) + r[valueField]));
+            return out;
+        }
+
+        class Dashboard {
+            constructor(data) {
+                this.rawData = data;
+                this.filteredData = data;
+                this.charts = {};
+                this.sortCol = 'revenue';
+                this.sortDir = 'desc';
+                this.init();
+            }
+
+            init() {
+                populateFilter('filter-region', this.rawData, 'region');
+                populateFilter('filter-category', this.rawData, 'category');
+                document.getElementById('data-date').textContent =
+                    this.rawData.reduce((m, r) => r.date > m ? r.date : m, '').slice(0, 7);
+                applyChartTheme();
+                this.renderCharts();
+                this.applyFilters();
+                // Follow the system theme: rebuild the charts with the new colors
+                if (window.matchMedia) {
+                    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+                        applyChartTheme();
+                        Object.values(this.charts).forEach(c => c.destroy());
+                        this.charts = {};
+                        this.renderCharts();
+                        this.updateCharts();
+                    });
+                }
+            }
+
+            currentFilters() {
+                return {
+                    region: getFilterValue('filter-region'),
+                    category: getFilterValue('filter-category'),
+                    startDate: document.getElementById('filter-date-start').value,
+                    endDate: document.getElementById('filter-date-end').value,
+                };
+            }
+
+            matches(row, f, includeDates = true) {
+                if (f.region && row.region !== f.region) return false;
+                if (f.category && row.category !== f.category) return false;
+                if (includeDates) {
+                    if (f.startDate && row.date < f.startDate) return false;
+                    if (f.endDate && row.date > f.endDate) return false;
+                }
+                return true;
+            }
+
+            applyFilters() {
+                const f = this.currentFilters();
+                this.filteredData = this.rawData.filter(row => this.matches(row, f));
+
+                // Prior period: the same number of months right before the selected range
+                const months = [...new Set(this.filteredData.map(r => r.date))].sort();
+                let previous = [];
+                if (months.length) {
+                    const all = [...new Set(this.rawData.map(r => r.date))].sort();
+                    const first = all.indexOf(months[0]);
+                    const prevMonths = all.slice(Math.max(0, first - months.length), first);
+                    previous = prevMonths.length === months.length
+                        ? this.rawData.filter(r => prevMonths.includes(r.date) && this.matches(r, f, false))
+                        : [];
+                }
+                this.previousData = previous;
+
+                this.renderKPIs();
+                this.updateCharts();
+                this.renderTable();
+            }
+
+            renderKPIs() {
+                const total = (rows, field) => rows.reduce((s, r) => s + r[field], 0);
+                const revenue = total(this.filteredData, 'revenue');
+                const orders = total(this.filteredData, 'orders');
+                const prevRevenue = total(this.previousData, 'revenue');
+                const prevOrders = total(this.previousData, 'orders');
+                renderKPI('kpi-revenue', revenue, prevRevenue, 'currency');
+                renderKPI('kpi-orders', orders, prevOrders, 'number');
+                renderKPI('kpi-aov', orders ? revenue / orders : 0, prevOrders ? prevRevenue / prevOrders : 0, 'currency');
+
+                const byRegion = sumBy(this.filteredData, r => r.region, 'revenue');
+                const top = [...byRegion.entries()].sort((a, b) => b[1] - a[1])[0];
+                document.getElementById('kpi-region').textContent = top ? top[0] : '-';
+                const share = document.getElementById('kpi-region-change');
+                share.className = 'kpi-change';
+                share.textContent = top && revenue ? `${((top[1] / revenue) * 100).toFixed(0)}% of revenue` : '';
+            }
+
+            chartData() {
+                const byMonth = [...sumBy(this.filteredData, r => r.date, 'revenue').entries()].sort((a, b) => a[0] < b[0] ? -1 : 1);
+                const byCategory = [...sumBy(this.filteredData, r => r.category, 'revenue').entries()].sort((a, b) => b[1] - a[1]);
+                const byRegion = [...sumBy(this.filteredData, r => r.region, 'revenue').entries()].sort((a, b) => b[1] - a[1]);
+                const monthLabel = d => new Date(d + 'T00:00:00').toLocaleString('en-US', { month: 'short' });
+                return {
+                    months: byMonth.map(e => monthLabel(e[0])), monthly: byMonth.map(e => e[1]),
+                    categories: byCategory.map(e => e[0]), categoryRevenue: byCategory.map(e => e[1]),
+                    regions: byRegion.map(e => e[0]), regionRevenue: byRegion.map(e => e[1]),
+                };
+            }
+
+            renderCharts() {
+                const d = this.chartData();
+                this.charts.revenue = createLineChart('revenue-chart', d.months, [{ label: 'Revenue', data: d.monthly, fill: true }]);
+                this.charts.category = createBarChart('category-chart', d.categories, d.categoryRevenue, { format: 'currency', label: 'Revenue' });
+                this.charts.region = createDoughnutChart('region-chart', d.regions, d.regionRevenue);
+            }
+
+            updateCharts() {
+                if (!this.charts.revenue) return;
+                const d = this.chartData();
+                updateChart(this.charts.revenue, d.months, d.monthly);
+                updateChart(this.charts.category, d.categories, d.categoryRevenue);
+                updateChart(this.charts.region, d.regions, d.regionRevenue);
+            }
+
+            productRows() {
+                const map = new Map();
+                this.filteredData.forEach(r => {
+                    const row = map.get(r.product) || { product: r.product, category: r.category, revenue: 0, orders: 0 };
+                    row.revenue += r.revenue;
+                    row.orders += r.orders;
+                    map.set(r.product, row);
+                });
+                return [...map.values()].map(r => ({ ...r, aov: r.orders ? r.revenue / r.orders : 0 }));
+            }
+
+            renderTable() {
+                const columns = [
+                    { field: 'product', label: 'Product' },
+                    { field: 'category', label: 'Category' },
+                    { field: 'revenue', label: 'Revenue', format: 'currency', num: true },
+                    { field: 'orders', label: 'Orders', format: 'number', num: true },
+                    { field: 'aov', label: 'Avg Order', format: 'currency', num: true },
+                ];
+                const rows = this.productRows().sort((a, b) => {
+                    const aVal = a[this.sortCol], bVal = b[this.sortCol];
+                    const cmp = aVal < bVal ? -1 : aVal > bVal ? 1 : 0;
+                    return this.sortDir === 'asc' ? cmp : -cmp;
+                });
+
+                let html = '<table class="data-table">';
+                html += '<thead><tr>';
+                columns.forEach(col => {
+                    const arrow = this.sortCol === col.field ? (this.sortDir === 'asc' ? ' ▲' : ' ▼') : '';
+                    html += `<th class="${col.num ? 'num' : ''}" onclick="dashboard.sortTable('${col.field}')" style="cursor:pointer">${col.label}${arrow}</th>`;
+                });
+                html += '</tr></thead><tbody>';
+                rows.forEach(row => {
+                    html += '<tr>';
+                    columns.forEach(col => {
+                        const value = col.format ? formatValue(row[col.field], col.format) : row[col.field];
+                        html += `<td class="${col.num ? 'num' : ''}">${value}</td>`;
+                    });
+                    html += '</tr>';
+                });
+                html += '</tbody></table>';
+                document.getElementById('products-table').innerHTML = html;
+            }
+
+            sortTable(field) {
+                if (this.sortCol === field) {
+                    this.sortDir = this.sortDir === 'asc' ? 'desc' : 'asc';
+                } else {
+                    this.sortCol = field;
+                    this.sortDir = 'desc';
+                }
+                this.renderTable();
+            }
+        }
+
+        const dashboard = new Dashboard(DATA);
+    </script>
+</body>
+</html>

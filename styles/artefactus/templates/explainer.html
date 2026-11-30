@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How HTTP caching saves a round trip</title>
+<meta name="description" content="Explainer template: TL;DR callout, an inline SVG diagram that follows the theme, numbered steps, a header table, a code sample, pitfalls and a glossary.">
+<link rel="stylesheet" href="/_kit/artefactus/artefactus.css">
+<script src="/_kit/artefactus/artefactus.js"></script>
+</head>
+<body>
+<main class="af-page af-page--narrow">
+
+  <header class="af-header">
+    <p class="af-eyebrow">Explainer</p>
+    <h1>How HTTP caching saves a round trip</h1>
+    <p class="af-lede">A cache answers repeat requests without bothering the origin server. When it is not sure the copy is still fresh, it asks a cheap question first.</p>
+    <ul class="af-meta">
+      <li><strong>Reading time</strong> 4 min</li>
+      <li><strong>Level</strong> Beginner</li>
+    </ul>
+  </header>
+
+  <div class="af-callout af-callout--accent">
+    <p class="af-callout__title">In one sentence</p>
+    <p>The server labels each response with a freshness lifetime and a version tag; the cache reuses the response while it is fresh and, once it is stale, revalidates it with the tag instead of downloading everything again.</p>
+  </div>
+
+  <section class="af-section">
+    <h2>The picture</h2>
+    <figure>
+      <div class="af-diagram-wrap"><svg class="af-diagram" viewBox="0 30 780 250" role="img" aria-labelledby="diagram-title diagram-desc">
+        <title id="diagram-title">Request flow through a browser cache, a CDN edge and the origin server</title>
+        <desc id="diagram-desc">The browser asks the edge cache. On a hit the edge answers directly. On a miss or stale copy the edge asks the origin with the stored version tag and receives either a full response or a 304 not modified.</desc>
+        <defs>
+          <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="arrow" d="M0 0 L10 5 L0 10 z"/></marker>
+          <marker id="arr-accent" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="arrow accent" d="M0 0 L10 5 L0 10 z"/></marker>
+        </defs>
+
+        <rect class="box" x="10" y="120" width="150" height="100" rx="12"/>
+        <text class="label" x="85" y="164" text-anchor="middle">Browser</text>
+        <text class="muted tiny" x="85" y="186" text-anchor="middle">private cache</text>
+
+        <rect class="box accent" x="315" y="120" width="150" height="100" rx="12"/>
+        <text class="label" x="390" y="164" text-anchor="middle">CDN edge</text>
+        <text class="muted tiny" x="390" y="186" text-anchor="middle">shared cache</text>
+
+        <rect class="box" x="620" y="120" width="150" height="100" rx="12"/>
+        <text class="label" x="695" y="164" text-anchor="middle">Origin server</text>
+        <text class="muted tiny" x="695" y="186" text-anchor="middle">source of truth</text>
+
+        <!-- 1: request to the edge -->
+        <path class="edge accent" d="M162 146 L313 146" marker-end="url(#arr-accent)"/>
+        <text class="tiny" x="237" y="136" text-anchor="middle">1  GET /logo.png</text>
+
+        <!-- 4: answer back to the browser -->
+        <path class="edge accent" d="M313 196 L162 196" marker-end="url(#arr-accent)"/>
+        <text class="tiny" x="237" y="216" text-anchor="middle">4  200 (from cache)</text>
+
+        <!-- 2: conditional request to the origin -->
+        <path class="edge" d="M467 146 L618 146" marker-end="url(#arr)"/>
+        <text class="tiny" x="542" y="136" text-anchor="middle">2  If-None-Match</text>
+
+        <!-- 3: 304 back to the edge -->
+        <path class="edge dashed" d="M618 196 L467 196" marker-end="url(#arr)"/>
+        <text class="tiny" x="542" y="216" text-anchor="middle">3  304 Not Modified</text>
+
+        <!-- hit shortcut -->
+        <path class="edge accent dashed" d="M85 118 C 85 60, 390 60, 390 116" marker-end="url(#arr-accent)"/>
+        <text class="tiny" x="238" y="52" text-anchor="middle">fresh copy: answered at the edge, steps 2 and 3 are skipped</text>
+
+        <!-- legend -->
+        <rect class="box ok" x="10" y="250" width="14" height="14" rx="3"/>
+        <text class="tiny" x="32" y="262">Fresh: no origin traffic</text>
+        <rect class="box warn" x="250" y="250" width="14" height="14" rx="3"/>
+        <text class="tiny" x="272" y="262">Stale: cheap tag check, tiny response</text>
+      </svg></div>
+      <figcaption>Steps 2 and 3 only happen when the copy at the edge is stale. A 304 response has no body, so it costs a few hundred bytes instead of the whole file.</figcaption>
+    </figure>
+  </section>
+
+  <section class="af-section">
+    <h2>What happens, step by step</h2>
+    <ol class="af-steps">
+      <li><strong>The browser asks for the file.</strong> It first looks in its own cache; if the copy is fresh it never sends a request at all.</li>
+      <li><strong>The edge checks its copy.</strong> A fresh copy is returned immediately. A stale copy is not thrown away; the edge keeps its version tag.</li>
+      <li><strong>The edge revalidates.</strong> It sends the tag in an <code>If-None-Match</code> header. The origin compares tags without rebuilding the file.</li>
+      <li><strong>The origin answers 304 or 200.</strong> 304 means the stored copy is still good and gets a new lifetime. 200 carries the new file and a new tag.</li>
+    </ol>
+  </section>
+
+  <section class="af-section">
+    <h2>The headers that control it</h2>
+    <div class="af-table-wrap">
+      <table>
+        <thead>
+          <tr><th>Header</th><th>Sent by</th><th>What it does</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>Cache-Control: max-age=3600</code></td><td>Server</td><td>The copy is fresh for 3,600 seconds.</td></tr>
+          <tr><td><code>ETag: "v42"</code></td><td>Server</td><td>A version tag for this exact content.</td></tr>
+          <tr><td><code>If-None-Match: "v42"</code></td><td>Cache</td><td>Asks: "send the file only if the tag changed".</td></tr>
+          <tr><td><code>Cache-Control: no-store</code></td><td>Server</td><td>Never keep this response; use for private data.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <pre><code>HTTP/1.1 200 OK
+Cache-Control: public, max-age=3600
+ETag: "v42"
+Content-Type: image/png</code></pre>
+  </section>
+
+  <section class="af-section">
+    <h2>Two common mistakes</h2>
+    <div class="af-grid af-grid--2">
+      <div class="af-card af-card--flat">
+        <h3 class="af-card__title">Caching personal pages</h3>
+        <p>A shared cache may hand one user's page to another. Mark personalised responses <code>private</code> or <code>no-store</code>.</p>
+      </div>
+      <div class="af-card af-card--flat">
+        <h3 class="af-card__title">Changing a file without a new name</h3>
+        <p>With a long <code>max-age</code>, users keep the old file. Put a hash in the file name (<code>app.3f9a1c.js</code>) so each release is a new URL.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="af-section">
+    <h2>Glossary</h2>
+    <dl class="af-glossary">
+      <dt>Fresh</dt><dd>A stored response that may be reused without asking the server.</dd>
+      <dt>Stale</dt><dd>A stored response whose lifetime has run out; it must be revalidated before reuse.</dd>
+      <dt>Revalidation</dt><dd>A conditional request that asks whether the stored copy is still current.</dd>
+      <dt>Origin</dt><dd>The server that owns the content and produces the original response.</dd>
+    </dl>
+  </section>
+
+  <footer class="af-footer">
+    <p>Simplified for teaching; real caches also consider <code>Vary</code>, <code>s-maxage</code> and request directives.</p>
+  </footer>
+</main>
+</body>
+</html>

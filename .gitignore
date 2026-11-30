@@ -1,0 +1,53 @@
+# Build output
+bin/
+obj/
+artifacts/
+TestResults/
+*.user
+*.suo
+.vs/
+.idea/
+.vscode/
+
+# Application data, databases and secrets
+/data/
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.log
+.env
+*.pem
+*.pfx
+*.key
+*.keystore
+*.p12
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# AI agent context and working notes (never committed)
+CLAUDE.md
+AGENTS.md
+QWEN.md
+GEMINI.md
+.cursorrules
+.claude/
+_docs/
+_reports/
+_planning/
+_prompt*.txt
+_status*.txt
+_*.log
+_claude_*.md
+_kilo_*.md
+_publication_report.md
+docs/reviews/
+docs/tasks/
+*-review-*.md
+*REVIEW*.md
+*-handover.md

@@ -1,0 +1,70 @@
+{
+  "id": "anthropic-html",
+  "name": "Anthropic HTML examples",
+  "description": "Warm paper-and-ink pages (ivory, slate, clay accent, serif headings) from the \"unreasonable effectiveness of HTML\" gallery: code reviews, plans, explainers, status and incident reports, flowcharts and small editors. Use it when a document should read like a considered publication.",
+  "source": "https://github.com/anthropics/html-effectiveness",
+  "license": "MIT",
+  "attribution": "Copyright (c) 2026 Anthropic PBC",
+  "templates": [
+    {
+      "name": "code-approaches",
+      "title": "Code approaches compared",
+      "file": "code-approaches.html"
+    },
+    {
+      "name": "code-review",
+      "title": "Annotated pull request",
+      "file": "code-review.html"
+    },
+    {
+      "name": "module-map",
+      "title": "Module map",
+      "file": "module-map.html"
+    },
+    {
+      "name": "design-system",
+      "title": "Living design system",
+      "file": "design-system.html"
+    },
+    {
+      "name": "status-report",
+      "title": "Weekly status report",
+      "file": "status-report.html"
+    },
+    {
+      "name": "incident-report",
+      "title": "Incident timeline",
+      "file": "incident-report.html"
+    },
+    {
+      "name": "flowchart",
+      "title": "Annotated flowchart",
+      "file": "flowchart.html"
+    },
+    {
+      "name": "feature-explainer",
+      "title": "How a feature works",
+      "file": "feature-explainer.html"
+    },
+    {
+      "name": "concept-explainer",
+      "title": "Concept explainer",
+      "file": "concept-explainer.html"
+    },
+    {
+      "name": "implementation-plan",
+      "title": "Implementation plan",
+      "file": "implementation-plan.html"
+    },
+    {
+      "name": "pr-writeup",
+      "title": "PR write-up for reviewers",
+      "file": "pr-writeup.html"
+    },
+    {
+      "name": "triage-board",
+      "title": "Ticket triage board",
+      "file": "triage-board.html"
+    }
+  ]
+}

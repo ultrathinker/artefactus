@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Project Atlas - status, Nov 25</title>
+<meta name="description" content="Project status template: overall health, progress bar, milestone timeline, workstreams with progress, risks and asks.">
+<link rel="stylesheet" href="/_kit/artefactus/artefactus.css">
+<script src="/_kit/artefactus/artefactus.js"></script>
+</head>
+<body>
+<main class="af-page">
+
+  <header class="af-header">
+    <div class="af-row af-row--between">
+      <div>
+        <p class="af-eyebrow">Project status</p>
+        <h1>Project Atlas</h1>
+      </div>
+      <span class="af-badge af-badge--warn" style="font-size:.9rem;padding:.25em .9em">At risk</span>
+    </div>
+    <p class="af-lede">Billing migration is 68% complete and two weeks behind the original plan. Launch on Jan 20 is still possible if the data import is unblocked this week.</p>
+    <ul class="af-meta">
+      <li><strong>Lead</strong> Delivery team</li>
+      <li><strong>Reporting week</strong> Nov 17 - Nov 25</li>
+      <li><strong>Launch</strong> Jan 20, 2027</li>
+    </ul>
+  </header>
+
+  <section class="af-kpis" aria-label="Summary">
+    <div class="af-kpi">
+      <div class="af-kpi__label">Overall progress</div>
+      <div class="af-kpi__value">68<span class="af-kpi__unit"> %</span></div>
+      <div class="af-progress af-progress--lg" style="--value:68%;margin-top:.5rem" role="progressbar" aria-valuenow="68" aria-valuemin="0" aria-valuemax="100"><span></span></div>
+    </div>
+    <div class="af-kpi">
+      <div class="af-kpi__label">Done this week</div>
+      <div class="af-kpi__value">14</div>
+      <div class="af-kpi__delta af-kpi__delta--up">3 more than plan</div>
+    </div>
+    <div class="af-kpi">
+      <div class="af-kpi__label">Open blockers</div>
+      <div class="af-kpi__value">2</div>
+      <div class="af-kpi__delta af-kpi__delta--up af-bad">1 new</div>
+    </div>
+    <div class="af-kpi">
+      <div class="af-kpi__label">Days to launch</div>
+      <div class="af-kpi__value">56</div>
+      <div class="af-kpi__delta af-kpi__delta--flat">buffer: 9 days</div>
+    </div>
+  </section>
+
+  <div class="af-section af-grid af-grid--wide-left">
+    <section>
+      <h2>Milestones</h2>
+      <ol class="af-timeline">
+        <li class="af-timeline__item af-timeline__item--done">
+          <span class="af-timeline__when">Sep 30 - done</span>
+          <h3 class="af-timeline__title">Design approved</h3>
+          <p>Data model, invoice layout and tax rules signed off by finance.</p>
+        </li>
+        <li class="af-timeline__item af-timeline__item--done">
+          <span class="af-timeline__when">Oct 28 - done</span>
+          <h3 class="af-timeline__title">New billing service in staging</h3>
+          <p>All invoice types render correctly; payment provider sandbox connected.</p>
+        </li>
+        <li class="af-timeline__item af-timeline__item--active">
+          <span class="af-timeline__when">Nov 30 - in progress</span>
+          <h3 class="af-timeline__title">Historical data import</h3>
+          <p>Imported 71% of accounts. The remaining legacy accounts need manual mapping of tax codes.</p>
+        </li>
+        <li class="af-timeline__item af-timeline__item--risk">
+          <span class="af-timeline__when">Dec 15 - at risk</span>
+          <h3 class="af-timeline__title">Parallel run with the old system</h3>
+          <p>Needs the import to finish by Dec 3. Every day of delay shortens the comparison period.</p>
+        </li>
+        <li class="af-timeline__item">
+          <span class="af-timeline__when">Jan 20 - planned</span>
+          <h3 class="af-timeline__title">Launch</h3>
+          <p>Switch all customers; keep the old system read-only for 30 days.</p>
+        </li>
+      </ol>
+    </section>
+
+    <section>
+      <h2>Risks</h2>
+      <div class="af-callout af-callout--danger">
+        <p class="af-callout__title">Blocker</p>
+        <p>Legacy tax codes for 1,900 accounts have no mapping. Owner: Finance. Needed by Dec 1.</p>
+      </div>
+      <div class="af-callout af-callout--warn">
+        <p class="af-callout__title">Watch</p>
+        <p>Payment provider will change its webhook format in January; we need a compatibility test before launch.</p>
+      </div>
+      <div class="af-callout af-callout--ok">
+        <p class="af-callout__title">Resolved</p>
+        <p>Rounding differences on multi-currency invoices fixed and covered by tests.</p>
+      </div>
+    </section>
+  </div>
+
+  <section class="af-section">
+    <h2>Workstreams</h2>
+    <div class="af-table-wrap">
+      <table data-sortable>
+        <thead>
+          <tr><th>Workstream</th><th>Owner</th><th>Health</th><th data-sort-first="desc">Progress</th><th>Next step</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Billing service</strong></td><td>Dana</td>
+            <td><span class="af-badge af-badge--ok">On track</span></td>
+            <td data-sort-value="92"><div class="af-progress" style="--value:92%;min-width:120px" role="progressbar" aria-valuenow="92" aria-valuemin="0" aria-valuemax="100"><span></span></div><small>92%</small></td>
+            <td>Load test at 3x peak</td>
+          </tr>
+          <tr>
+            <td><strong>Data import</strong></td><td>Marco</td>
+            <td><span class="af-badge af-badge--danger">Blocked</span></td>
+            <td data-sort-value="71"><div class="af-progress af-progress--danger" style="--value:71%;min-width:120px" role="progressbar" aria-valuenow="71" aria-valuemin="0" aria-valuemax="100"><span></span></div><small>71%</small></td>
+            <td>Get tax-code mapping from finance</td>
+          </tr>
+          <tr>
+            <td><strong>Customer portal</strong></td><td>Priya</td>
+            <td><span class="af-badge af-badge--warn">At risk</span></td>
+            <td data-sort-value="54"><div class="af-progress af-progress--warn" style="--value:54%;min-width:120px" role="progressbar" aria-valuenow="54" aria-valuemin="0" aria-valuemax="100"><span></span></div><small>54%</small></td>
+            <td>Finish invoice history page</td>
+          </tr>
+          <tr>
+            <td><strong>Payment provider</strong></td><td>Lee</td>
+            <td><span class="af-badge af-badge--ok">On track</span></td>
+            <td data-sort-value="80"><div class="af-progress" style="--value:80%;min-width:120px" role="progressbar" aria-valuenow="80" aria-valuemin="0" aria-valuemax="100"><span></span></div><small>80%</small></td>
+            <td>Webhook compatibility test</td>
+          </tr>
+          <tr>
+            <td><strong>Support readiness</strong></td><td>Ana</td>
+            <td><span class="af-badge af-badge--info">Not started</span></td>
+            <td data-sort-value="10"><div class="af-progress" style="--value:10%;min-width:120px" role="progressbar" aria-valuenow="10" aria-valuemin="0" aria-valuemax="100"><span></span></div><small>10%</small></td>
+            <td>Draft help-center articles</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="af-section af-grid af-grid--2">
+    <div class="af-card">
+      <h3 class="af-card__title">Next week</h3>
+      <ul>
+        <li>Finish import of the remaining 29% of accounts once tax codes arrive.</li>
+        <li>Run the 3x peak load test on the billing service.</li>
+        <li>Start the webhook compatibility work.</li>
+      </ul>
+    </div>
+    <div class="af-card af-card--accent">
+      <h3 class="af-card__title">Asks</h3>
+      <ul>
+        <li><strong>Finance:</strong> tax-code mapping for 1,900 accounts by Dec 1.</li>
+        <li><strong>Support lead:</strong> name one person for the help-center drafts.</li>
+        <li><strong>Sponsor:</strong> approve a one-week import contractor if the mapping slips.</li>
+      </ul>
+    </div>
+  </section>
+
+  <footer class="af-footer">
+    <p>Status as of Nov 25, 2026. Names and numbers are examples.</p>
+  </footer>
+</main>
+</body>
+</html>

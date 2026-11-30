@@ -1,0 +1,16 @@
+{
+  "id": "artefactus",
+  "name": "Artefactus",
+  "description": "The house style: calm neutral surfaces, a single teal accent, system fonts, tabular numbers and a colour-blind-safe chart palette, with light and dark themes. Ships a CSS kit, sortable tables and a Chart.js theme helper; use it for reports, dashboards, tables, comparisons, status pages and explainers.",
+  "source": null,
+  "license": "MIT",
+  "attribution": "Copyright (c) 2026 Artefactus contributors. Bundles Chart.js 4.5.1, Copyright (c) 2014-2024 Chart.js Contributors (MIT).",
+  "templates": [
+    { "name": "report", "title": "Report", "file": "report.html" },
+    { "name": "dashboard", "title": "Dashboard", "file": "dashboard.html" },
+    { "name": "data-table", "title": "Data table", "file": "data-table.html" },
+    { "name": "comparison", "title": "Comparison", "file": "comparison.html" },
+    { "name": "status", "title": "Project status", "file": "status.html" },
+    { "name": "explainer", "title": "Explainer with diagram", "file": "explainer.html" }
+  ]
+}

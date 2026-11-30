@@ -1,0 +1,18 @@
+# Dependabot: security advisories only, no routine version-bump pull requests.
+#
+# `open-pull-requests-limit: 0` turns off the scheduled version updates and leaves the Dependabot security
+# updates (a separate repository setting) active. The UI packages (Avalonia, its WebView, WebView2) move
+# together and are upgraded by hand, with a look at the window.
+version: 2
+updates:
+  - package-ecosystem: "nuget"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 0
+
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 0

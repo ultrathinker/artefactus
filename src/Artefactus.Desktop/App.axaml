@@ -1,0 +1,616 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Artefactus.Desktop.App"
+             Name="Artefactus"
+             RequestedThemeVariant="Light">
+  <!--
+    The look: a warm grey wall lit from the upper left, white tiles standing off it and casting soft shadows to the right,
+    pill fields and buttons, and the Manrope typeface. The windows are always light; the dark palette stays only for a
+    window that asks for it on its own.
+
+    The palette (docs/palette.md has the full table):
+      Wall    #DDDCD7 > #D2D0CA > #BBB7AF  the window background, never under text blocks of its own
+      Paper   #E8E6E1                      the panels: the empty page panel, settings sections
+      Slate   #262522                      the two header panels (dark side of the palette, light text and chips)
+      Card    #FFFFFF > #F3F2EE            the feed tiles and the fields on the wall (#FAF9F7): the brightest things
+      Stone   #DAD7D0 / #CDC9C1            chips, soft fields and plain buttons on paper; hover
+      Ink     #1B1A18 / #66635D / #98948B  text: main, dim, faint; also the main button and the badges
+      Moss    #6FA886 (soft #E1ECE4)       the selected card, the focused field, switched-on states
+      Shade   #3E3327 with alpha           every shadow: warm, cast to the right and down
+      Signal  #B3261E danger, #2F7D4F ok, #F2E6C4 / #6B4A00 notice
+  -->
+  <Application.Resources>
+    <ResourceDictionary>
+      <FontFamily x:Key="AppFont">avares://Artefactus/Assets/Fonts#Manrope</FontFamily>
+      <FontFamily x:Key="ContentControlThemeFontFamily">avares://Artefactus/Assets/Fonts#Manrope</FontFamily>
+      <CornerRadius x:Key="ControlCornerRadius">10</CornerRadius>
+      <CornerRadius x:Key="OverlayCornerRadius">14</CornerRadius>
+
+      <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Light">
+          <!-- A warm grey wall under a soft light from the upper left: brightest there, deeper towards the far edges. -->
+          <RadialGradientBrush x:Key="WindowBg" Center="32%,22%" GradientOrigin="32%,22%" RadiusX="95%" RadiusY="110%">
+            <GradientStop Offset="0" Color="#FFDDDCD7" />
+            <GradientStop Offset="0.45" Color="#FFD2D0CA" />
+            <GradientStop Offset="1" Color="#FFBBB7AF" />
+          </RadialGradientBrush>
+          <SolidColorBrush x:Key="PaneBg" Color="#FFD2D0CA" />
+          <SolidColorBrush x:Key="SurfaceBg" Color="#FFE8E6E1" />
+          <!-- The face of a card: white where the light hits it, a breath warmer towards the far corner. -->
+          <LinearGradientBrush x:Key="CardBg" StartPoint="0%,0%" EndPoint="100%,100%">
+            <GradientStop Offset="0" Color="#FFFFFFFF" />
+            <GradientStop Offset="0.6" Color="#FFFCFCFB" />
+            <GradientStop Offset="1" Color="#FFF3F2EE" />
+          </LinearGradientBrush>
+          <LinearGradientBrush x:Key="CardHover" StartPoint="0%,0%" EndPoint="100%,100%">
+            <GradientStop Offset="0" Color="#FFFFFFFF" />
+            <GradientStop Offset="1" Color="#FFFAF9F7" />
+          </LinearGradientBrush>
+          <LinearGradientBrush x:Key="CardSelected" StartPoint="0%,0%" EndPoint="100%,100%">
+            <GradientStop Offset="0" Color="#FFFFFFFF" />
+            <GradientStop Offset="0.6" Color="#FFFCFCFB" />
+            <GradientStop Offset="1" Color="#FFF3F2EE" />
+          </LinearGradientBrush>
+          <SolidColorBrush x:Key="CardSelectedBorder" Color="#FF6FA886" />
+          <SolidColorBrush x:Key="Select" Color="#FF6FA886" />
+          <SolidColorBrush x:Key="SelectSoft" Color="#FFE1ECE4" />
+          <SolidColorBrush x:Key="Divider" Color="#FFD4D1CA" />
+          <SolidColorBrush x:Key="TextMain" Color="#FF1B1A18" />
+          <SolidColorBrush x:Key="TextDim" Color="#FF66635D" />
+          <SolidColorBrush x:Key="TextFaint" Color="#FF98948B" />
+          <SolidColorBrush x:Key="Accent" Color="#FF1B1A18" />
+          <SolidColorBrush x:Key="AccentSoft" Color="#FFDFDCD6" />
+          <SolidColorBrush x:Key="AccentText" Color="#FFFFFFFF" />
+          <SolidColorBrush x:Key="ChipBg" Color="#FFDAD7D0" />
+          <SolidColorBrush x:Key="ChipHover" Color="#FFCDC9C1" />
+          <SolidColorBrush x:Key="ChipText" Color="#FF1B1A18" />
+          <SolidColorBrush x:Key="IconHover" Color="#14000000" />
+          <SolidColorBrush x:Key="IconChecked" Color="#FFFAF9F7" />
+          <SolidColorBrush x:Key="DraftBg" Color="#F2FFFFFF" />
+          <SolidColorBrush x:Key="DraftText" Color="#FF1B1A18" />
+          <SolidColorBrush x:Key="BadgeBg" Color="#FF1B1A18" />
+          <SolidColorBrush x:Key="BadgeText" Color="#FFFFFFFF" />
+          <SolidColorBrush x:Key="ThumbBorder" Color="#14000000" />
+          <SolidColorBrush x:Key="InputBg" Color="#FFFAF9F7" />
+          <SolidColorBrush x:Key="InputBorder" Color="#FFCFCBC4" />
+          <SolidColorBrush x:Key="FieldBg" Color="#FFDAD7D0" />
+          <SolidColorBrush x:Key="NoticeBg" Color="#FFF2E6C4" />
+          <SolidColorBrush x:Key="NoticeText" Color="#FF6B4A00" />
+          <SolidColorBrush x:Key="DangerText" Color="#FFB3261E" />
+          <SolidColorBrush x:Key="OkText" Color="#FF2F7D4F" />
+          <SolidColorBrush x:Key="ScrollThumb" Color="#FFBBB7AF" />
+          <SolidColorBrush x:Key="ScrollThumbHover" Color="#FF98948B" />
+          <SolidColorBrush x:Key="ScrollThumbPressed" Color="#FF66635D" />
+        </ResourceDictionary>
+        <!--
+          The dark side of the palette: the two header panels (the search on the left, the shown artifact on the right) ask
+          for it, so everything inside them turns light on slate. Warm greys, like the light side.
+        -->
+        <ResourceDictionary x:Key="Dark">
+          <SolidColorBrush x:Key="WindowBg" Color="#FF2A2926" />
+          <SolidColorBrush x:Key="PaneBg" Color="#FF2A2926" />
+          <SolidColorBrush x:Key="SurfaceBg" Color="#FF262522" />
+          <SolidColorBrush x:Key="CardBg" Color="#FF262522" />
+          <SolidColorBrush x:Key="CardHover" Color="#FF2E2D2A" />
+          <SolidColorBrush x:Key="CardSelected" Color="#FF2E2D2A" />
+          <SolidColorBrush x:Key="CardSelectedBorder" Color="#FF8CC4A2" />
+          <SolidColorBrush x:Key="Select" Color="#FF8CC4A2" />
+          <SolidColorBrush x:Key="SelectSoft" Color="#FF3E4B43" />
+          <SolidColorBrush x:Key="Divider" Color="#FF3C3A36" />
+          <SolidColorBrush x:Key="TextMain" Color="#FFF4F2EE" />
+          <SolidColorBrush x:Key="TextDim" Color="#FFCBC7BF" />
+          <SolidColorBrush x:Key="TextFaint" Color="#FFA29E96" />
+          <SolidColorBrush x:Key="Accent" Color="#FFF4F2EE" />
+          <SolidColorBrush x:Key="AccentSoft" Color="#FF383632" />
+          <SolidColorBrush x:Key="AccentText" Color="#FF1B1A18" />
+          <SolidColorBrush x:Key="ChipBg" Color="#FF3A3834" />
+          <SolidColorBrush x:Key="ChipHover" Color="#FF46443F" />
+          <SolidColorBrush x:Key="ChipText" Color="#FFEDEAE4" />
+          <SolidColorBrush x:Key="IconHover" Color="#24FFFFFF" />
+          <SolidColorBrush x:Key="IconChecked" Color="#FF46443F" />
+          <SolidColorBrush x:Key="DraftBg" Color="#F2262522" />
+          <SolidColorBrush x:Key="DraftText" Color="#FFF4F2EE" />
+          <SolidColorBrush x:Key="BadgeBg" Color="#FFF4F2EE" />
+          <SolidColorBrush x:Key="BadgeText" Color="#FF1B1A18" />
+          <SolidColorBrush x:Key="ThumbBorder" Color="#1FFFFFFF" />
+          <SolidColorBrush x:Key="InputBg" Color="#FF3A3834" />
+          <SolidColorBrush x:Key="InputBorder" Color="#FF46443F" />
+          <SolidColorBrush x:Key="FieldBg" Color="#FF3A3834" />
+          <SolidColorBrush x:Key="NoticeBg" Color="#FF4A4130" />
+          <SolidColorBrush x:Key="NoticeText" Color="#FFF0D58F" />
+          <SolidColorBrush x:Key="DangerText" Color="#FFF29C94" />
+          <SolidColorBrush x:Key="OkText" Color="#FF8CC4A2" />
+          <SolidColorBrush x:Key="ScrollThumb" Color="#FF5A5752" />
+          <SolidColorBrush x:Key="ScrollThumbHover" Color="#FF8A867F" />
+          <SolidColorBrush x:Key="ScrollThumbPressed" Color="#FFA29E96" />
+        </ResourceDictionary>
+      </ResourceDictionary.ThemeDictionaries>
+      <!-- The toast is a black card, like the main button of the look. -->
+      <SolidColorBrush x:Key="ToastBg" Color="#F5141415" />
+      <SolidColorBrush x:Key="ToastBorder" Color="#1FFFFFFF" />
+      <SolidColorBrush x:Key="ToastText" Color="#FFF5F5F7" />
+      <SolidColorBrush x:Key="ToastDim" Color="#FFA1A1A6" />
+      <SolidColorBrush x:Key="ToastAccent" Color="#FF30D158" />
+    </ResourceDictionary>
+  </Application.Resources>
+
+  <Application.Styles>
+    <FluentTheme>
+      <FluentTheme.Palettes>
+        <!-- Moss: what the theme draws for focus, selection and switched-on states. -->
+        <ColorPaletteResources x:Key="Light" Accent="#FF5E9A76" />
+        <ColorPaletteResources x:Key="Dark" Accent="#FF8CC4A2" />
+      </FluentTheme.Palettes>
+    </FluentTheme>
+
+    <Style Selector="Window">
+      <Setter Property="FontFamily" Value="{StaticResource AppFont}" />
+      <Setter Property="FontSize" Value="13" />
+    </Style>
+
+    <!-- Plain buttons are soft grey pills; the main action is a black pill (Button.accent). -->
+    <Style Selector="Button">
+      <Setter Property="CornerRadius" Value="17" />
+      <Setter Property="Padding" Value="14,6" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Background" Value="{DynamicResource ChipBg}" />
+      <Setter Property="Foreground" Value="{DynamicResource TextMain}" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="Button:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource ChipHover}" />
+      <Setter Property="Foreground" Value="{DynamicResource TextMain}" />
+    </Style>
+
+    <!-- Round glyph buttons of the bars. -->
+    <Style Selector="Button.icon">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Padding" Value="8" />
+      <Setter Property="CornerRadius" Value="17" />
+      <Setter Property="MinWidth" Value="0" />
+      <Setter Property="MinHeight" Value="0" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Button.icon:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource IconHover}" />
+    </Style>
+    <Style Selector="Button.round">
+      <Setter Property="Background" Value="{DynamicResource ChipBg}" />
+    </Style>
+    <Style Selector="Button.round:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource ChipHover}" />
+    </Style>
+    <!-- A small round button hanging on the corner of a control (delete this version): half the size of the bar buttons,
+         with a ring in the colour of the panel that sets it off from the control under it. -->
+    <Style Selector="Button.mini">
+      <Setter Property="Background" Value="{DynamicResource ChipBg}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource SurfaceBg}" />
+      <Setter Property="BorderThickness" Value="1.5" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="CornerRadius" Value="9" />
+      <Setter Property="Width" Value="18" />
+      <Setter Property="Height" Value="18" />
+      <Setter Property="MinWidth" Value="0" />
+      <Setter Property="MinHeight" Value="0" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Button.mini:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource ChipHover}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource SurfaceBg}" />
+    </Style>
+    <Style Selector="ToggleButton.icon">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Padding" Value="8" />
+      <Setter Property="CornerRadius" Value="17" />
+      <Setter Property="MinWidth" Value="0" />
+      <Setter Property="MinHeight" Value="0" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="ToggleButton.icon:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource IconHover}" />
+    </Style>
+    <Style Selector="ToggleButton.icon:checked /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource IconChecked}" />
+      <Setter Property="BoxShadow" Value="0 2 8 0 #1A000000" />
+    </Style>
+
+    <!-- Chips: project, category, tags and active filters. -->
+    <Style Selector="Button.chip">
+      <Setter Property="Background" Value="{DynamicResource ChipBg}" />
+      <Setter Property="Foreground" Value="{DynamicResource ChipText}" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="CornerRadius" Value="13" />
+      <Setter Property="Padding" Value="11,4,11,5" />
+      <Setter Property="MinHeight" Value="26" />
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Button.chip:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource ChipHover}" />
+      <Setter Property="Foreground" Value="{DynamicResource TextMain}" />
+    </Style>
+    <Style Selector="Button.chip.ghost">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Foreground" Value="{DynamicResource TextFaint}" />
+      <Setter Property="FontWeight" Value="Medium" />
+    </Style>
+    <Style Selector="Button.chip.filter">
+      <Setter Property="Background" Value="{DynamicResource Accent}" />
+      <Setter Property="Foreground" Value="{DynamicResource AccentText}" />
+    </Style>
+    <Style Selector="Button.chip.filter:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource Accent}" />
+      <Setter Property="Foreground" Value="{DynamicResource AccentText}" />
+      <Setter Property="Opacity" Value="0.85" />
+    </Style>
+
+    <Style Selector="Button.link">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Padding" Value="4,1" />
+      <Setter Property="MinHeight" Value="0" />
+      <Setter Property="Foreground" Value="{DynamicResource Accent}" />
+      <Setter Property="FontWeight" Value="Bold" />
+      <Setter Property="Cursor" Value="Hand" />
+    </Style>
+    <Style Selector="Button.link:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Foreground" Value="{DynamicResource TextDim}" />
+    </Style>
+
+    <Style Selector="Button.accent">
+      <Setter Property="Background" Value="{DynamicResource Accent}" />
+      <Setter Property="Foreground" Value="{DynamicResource AccentText}" />
+      <Setter Property="CornerRadius" Value="17" />
+      <Setter Property="Padding" Value="18,7" />
+      <Setter Property="FontWeight" Value="Bold" />
+    </Style>
+    <Style Selector="Button.accent:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource Accent}" />
+      <Setter Property="Foreground" Value="{DynamicResource AccentText}" />
+      <Setter Property="Opacity" Value="0.85" />
+    </Style>
+
+    <!-- Fields: stone pills on paper, light pills with a soft shadow on the wall (Border.searchpill, ComboBox.pill). -->
+    <Style Selector="TextBox">
+      <Setter Property="CornerRadius" Value="10" />
+    </Style>
+    <!--
+      The search field: a pill of our own (a border with the shape, the shadow and the focus ring) around a bare text box,
+      which draws nothing in any of its states.
+    -->
+    <Style Selector="Border.searchpill">
+      <Setter Property="Background" Value="{DynamicResource InputBg}" />
+      <Setter Property="CornerRadius" Value="18" />
+      <Setter Property="BorderThickness" Value="2" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+      <Setter Property="Padding" Value="4,0,8,0" />
+      <Setter Property="MinHeight" Value="36" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="BoxShadow" Value="6 7 18 0 #4A3E3327, 1 1 3 0 #26000000" />
+    </Style>
+    <Style Selector="Border.searchpill.focused">
+      <Setter Property="BorderBrush" Value="{DynamicResource Select}" />
+    </Style>
+    <Style Selector="TextBox.search">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="CornerRadius" Value="16" />
+      <Setter Property="MinHeight" Value="30" />
+      <Setter Property="Padding" Value="6,6" />
+      <Setter Property="FontSize" Value="13" />
+      <Setter Property="FontWeight" Value="Medium" />
+    </Style>
+    <Style Selector="TextBox.search /template/ Border#PART_BorderElement">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+    </Style>
+    <Style Selector="TextBox.search:pointerover /template/ Border#PART_BorderElement">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+    </Style>
+    <Style Selector="TextBox.search:focus /template/ Border#PART_BorderElement">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+    </Style>
+    <Style Selector="TextBox.inline">
+      <Setter Property="MinHeight" Value="28" />
+      <Setter Property="Padding" Value="10,4" />
+      <Setter Property="CornerRadius" Value="14" />
+      <Setter Property="FontSize" Value="12" />
+    </Style>
+
+    <!--
+      Renaming an artifact in its header: the field takes the place of the title with the same letters, so the text does
+      not move (6.5 of padding and 1.5 of border = TitleEditInset in ViewerHeader); a lighter slate field, a moss ring.
+    -->
+    <Style Selector="AutoCompleteBox.titleedit TextBox">
+      <Setter Property="FontSize" Value="21" />
+      <Setter Property="FontWeight" Value="ExtraBold" />
+      <!-- No taller than the buttons of the row, so the header keeps its height (and the page its place) while renaming. -->
+      <Setter Property="Padding" Value="6.5,0" />
+      <Setter Property="MinHeight" Value="32" />
+      <Setter Property="CornerRadius" Value="10" />
+      <Setter Property="BorderThickness" Value="1.5" />
+      <Setter Property="Foreground" Value="{DynamicResource TextMain}" />
+      <Setter Property="CaretBrush" Value="{DynamicResource TextMain}" />
+      <Setter Property="SelectionBrush" Value="#7A5E9A76" />
+      <Setter Property="SelectionForegroundBrush" Value="{DynamicResource TextMain}" />
+    </Style>
+    <Style Selector="AutoCompleteBox.titleedit TextBox /template/ Border#PART_BorderElement">
+      <Setter Property="Background" Value="{DynamicResource FieldBg}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource InputBorder}" />
+      <Setter Property="BorderThickness" Value="1.5" />
+      <Setter Property="CornerRadius" Value="10" />
+    </Style>
+    <Style Selector="AutoCompleteBox.titleedit TextBox:pointerover /template/ Border#PART_BorderElement">
+      <Setter Property="Background" Value="{DynamicResource FieldBg}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource InputBorder}" />
+    </Style>
+    <Style Selector="AutoCompleteBox.titleedit TextBox:focus /template/ Border#PART_BorderElement">
+      <Setter Property="Background" Value="{DynamicResource FieldBg}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Select}" />
+      <Setter Property="BorderThickness" Value="1.5" />
+    </Style>
+
+    <Style Selector="ComboBox">
+      <Setter Property="CornerRadius" Value="16" />
+    </Style>
+    <Style Selector="ComboBox.pill">
+      <Setter Property="Background" Value="{DynamicResource InputBg}" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="MinHeight" Value="32" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="ComboBox.pill /template/ Border#Background">
+      <Setter Property="BoxShadow" Value="4 5 14 0 #403E3327, 0 1 2 0 #1F000000" />
+    </Style>
+    <Style Selector="ComboBox.pill:pointerover /template/ Border#Background">
+      <Setter Property="Background" Value="{DynamicResource InputBg}" />
+      <Setter Property="BorderThickness" Value="0" />
+    </Style>
+    <Style Selector="ComboBox.soft">
+      <Setter Property="Background" Value="{DynamicResource FieldBg}" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="MinHeight" Value="32" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="ComboBox.soft:pointerover /template/ Border#Background">
+      <Setter Property="Background" Value="{DynamicResource ChipHover}" />
+      <Setter Property="BorderThickness" Value="0" />
+    </Style>
+
+    <!-- The paper panels: the header of the page and the frame around it. -->
+    <Style Selector="Border.panel">
+      <Setter Property="Background" Value="{DynamicResource SurfaceBg}" />
+      <Setter Property="CornerRadius" Value="22" />
+      <!-- The same light as on the feed cards: from the upper left, so the shadow falls to the right and down. -->
+      <Setter Property="BoxShadow" Value="12 14 40 0 #4A3E3327, 1 2 4 0 #1F000000" />
+    </Style>
+
+    <!-- The frame of a shown page: the page fills it, with the corners rounded like the page (RoundedNativeCorners). -->
+    <Style Selector="Border.panel.page">
+      <Setter Property="CornerRadius" Value="22" />
+      <!-- Nothing of its own behind the page: only the page with its rounded corners shows, with the shadow around it. -->
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
+
+    <!--
+      The two header panels hang a little higher than the feed cards, so they cast the same warm shadow as a card, a bit
+      wider and softer, to the right and down (FeedShadowLayer has the card's). The page is a native window: the shadow
+      falls on the gap above it and on the wall, not on the page itself.
+    -->
+    <Style Selector="Border.panel.header">
+      <Setter Property="BoxShadow" Value="34 12 48 -2 #8A3E3327, 2 2 6 0 #33241C14" />
+    </Style>
+
+    <!-- The grip in the middle of the splitter: a small pill with three ridges, darker under the pointer. -->
+    <Style Selector="Border.grip">
+      <Setter Property="Background" Value="{DynamicResource ScrollThumb}" />
+    </Style>
+    <Style Selector="Border.grip.hot">
+      <Setter Property="Background" Value="{DynamicResource ScrollThumbHover}" />
+    </Style>
+
+    <!--
+      The button that takes the feed back to its top: the button itself draws nothing in any state; only the round ball
+      inside it (Border.ball) is translucent, so there are no square edges.
+    -->
+    <Style Selector="Button.totop">
+      <!-- Room around the ball for its shadow: a shadow cut by the edge of the button shows as square corners. -->
+      <Setter Property="Width" Value="60" />
+      <Setter Property="Height" Value="60" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+      <Setter Property="VerticalContentAlignment" Value="Stretch" />
+      <Setter Property="Cursor" Value="Hand" />
+    </Style>
+    <Style Selector="Button.totop /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="ClipToBounds" Value="False" />
+    </Style>
+    <Style Selector="Button.totop:focus-visible /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="BorderThickness" Value="0" />
+    </Style>
+    <Style Selector="Button.totop:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="Button.totop:pressed /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="Button.totop Border.ball">
+      <Setter Property="Width" Value="40" />
+      <Setter Property="Height" Value="40" />
+      <Setter Property="HorizontalAlignment" Value="Center" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="Background" Value="#A61B1A18" />
+      <Setter Property="CornerRadius" Value="20" />
+      <Setter Property="BoxShadow" Value="3 4 12 0 #4A3E3327" />
+    </Style>
+    <!-- A thin white ring just inside every ball, so a dark ball still shows on a dark card. -->
+    <Style Selector="Button.totop Border.ball > Border.ring">
+      <Setter Property="Margin" Value="2.5" />
+      <Setter Property="CornerRadius" Value="17.5" />
+      <Setter Property="BorderThickness" Value="1.5" />
+      <Setter Property="BorderBrush" Value="#E6FFFFFF" />
+    </Style>
+    <!-- The round menu button that brings the hidden header panels back: the same ball, opaque and slate. -->
+    <Style Selector="Button.totop Border.ball.solid">
+      <Setter Property="Background" Value="#FF262522" />
+    </Style>
+    <Style Selector="Button.totop:pointerover Border.ball.solid">
+      <Setter Property="Background" Value="#FF34322E" />
+    </Style>
+    <Style Selector="Button.totop:pressed Border.ball.solid">
+      <Setter Property="Background" Value="#FF3F3D38" />
+    </Style>
+    <Style Selector="Button.totop:pointerover Border.ball">
+      <Setter Property="Background" Value="#D91B1A18" />
+    </Style>
+    <Style Selector="Button.totop:pressed Border.ball">
+      <Setter Property="Background" Value="#F21B1A18" />
+    </Style>
+
+    <!--
+      One scroll bar everywhere, the same as in the pages (WebView2Hardening.ScrollBarCss): a slim warm-grey thumb of one
+      width on a clear track, no arrows, no widening under the pointer.
+    -->
+    <Style Selector="ScrollBar:vertical">
+      <Setter Property="Width" Value="10" />
+      <Setter Property="MinWidth" Value="10" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border Background="Transparent" Padding="2">
+            <Track Name="PART_Track" Orientation="Vertical" IsDirectionReversed="True"
+                   Minimum="{TemplateBinding Minimum}" Maximum="{TemplateBinding Maximum}"
+                   Value="{TemplateBinding Value, Mode=TwoWay}" ViewportSize="{TemplateBinding ViewportSize}">
+              <Thumb Name="thumb" Classes="slim" />
+            </Track>
+          </Border>
+        </ControlTemplate>
+      </Setter>
+    </Style>
+    <Style Selector="ScrollBar:horizontal">
+      <Setter Property="Height" Value="10" />
+      <Setter Property="MinHeight" Value="10" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border Background="Transparent" Padding="2">
+            <Track Name="PART_Track" Orientation="Horizontal"
+                   Minimum="{TemplateBinding Minimum}" Maximum="{TemplateBinding Maximum}"
+                   Value="{TemplateBinding Value, Mode=TwoWay}" ViewportSize="{TemplateBinding ViewportSize}">
+              <Thumb Name="thumb" Classes="slim" />
+            </Track>
+          </Border>
+        </ControlTemplate>
+      </Setter>
+    </Style>
+    <Style Selector="Thumb.slim">
+      <Setter Property="Background" Value="{DynamicResource ScrollThumb}" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border Name="ThumbFace" Background="{TemplateBinding Background}" CornerRadius="3" />
+        </ControlTemplate>
+      </Setter>
+    </Style>
+    <Style Selector="Thumb.slim:pointerover">
+      <Setter Property="Background" Value="{DynamicResource ScrollThumbHover}" />
+    </Style>
+    <Style Selector="Thumb.slim:pressed">
+      <Setter Property="Background" Value="{DynamicResource ScrollThumbPressed}" />
+    </Style>
+
+    <!-- The feed draws its own card selection; the list item only hosts it. -->
+    <Style Selector="ListBox.feed">
+      <Setter Property="Background" Value="Transparent" />
+      <!--
+        Room on the right for the scroll bar, which widens under the pointer; the shadows of the cards are drawn under the
+        list (FeedShadowLayer) and run on past it.
+      -->
+      <Setter Property="Padding" Value="16,14,16,24" />
+      <!-- The scroll bar keeps its own room beside the cards instead of lying over them. -->
+      <Setter Property="ScrollViewer.AllowAutoHide" Value="False" />
+    </Style>
+    <Style Selector="ListBox.feed ListBoxItem">
+      <Setter Property="ClipToBounds" Value="False" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="Margin" Value="0,0,0,2" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="ListBox.feed ListBoxItem /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="ClipToBounds" Value="False" />
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="ListBox.feed ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="ListBox.feed ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="ListBox.feed ListBoxItem:selected:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="ListBox.feed ListBoxItem:selected:focus /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="ListBox.feed ListBoxItem Border.card">
+      <Setter Property="Background" Value="{DynamicResource CardBg}" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+      <!-- No shadow of its own: the tile has a side and casts its shadow on the wall (CardView, FeedShadowLayer). -->
+      <Setter Property="BoxShadow" Value="none" />
+    </Style>
+    <Style Selector="ListBox.feed ListBoxItem:pointerover Border.card">
+      <Setter Property="Background" Value="{DynamicResource CardHover}" />
+    </Style>
+    <Style Selector="ListBox.feed ListBoxItem:selected Border.card">
+      <Setter Property="Background" Value="{DynamicResource CardSelected}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource CardSelectedBorder}" />
+      <!-- A soft grey glow around the chosen card. -->
+      <Setter Property="BoxShadow" Value="0 0 14 1 #4D6B6E68" />
+    </Style>
+
+    <!-- The styles gallery list. -->
+    <Style Selector="ListBox.gallery">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Padding" Value="12,2,12,12" />
+    </Style>
+    <Style Selector="ListBox.gallery ListBoxItem">
+      <Setter Property="Padding" Value="14,8" />
+      <Setter Property="Margin" Value="0,0,0,4" />
+      <Setter Property="CornerRadius" Value="14" />
+      <Setter Property="MinHeight" Value="0" />
+    </Style>
+    <Style Selector="ListBox.gallery ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource SurfaceBg}" />
+      <Setter Property="BoxShadow" Value="0 4 14 0 #14000000" />
+    </Style>
+    <Style Selector="ListBox.gallery ListBoxItem:selected:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource SurfaceBg}" />
+    </Style>
+    <Style Selector="ListBox.gallery ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource IconHover}" />
+    </Style>
+    <Style Selector="ListBox.gallery ListBoxItem:selected TextBlock">
+      <Setter Property="Foreground" Value="{DynamicResource Accent}" />
+    </Style>
+
+    <Style Selector="TabControl.settings TabItem">
+      <Setter Property="FontSize" Value="14" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="MinHeight" Value="36" />
+      <Setter Property="Padding" Value="10,0" />
+    </Style>
+  </Application.Styles>
+</Application>

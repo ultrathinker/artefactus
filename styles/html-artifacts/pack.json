@@ -1,0 +1,55 @@
+{
+  "id": "html-artifacts",
+  "name": "HTML Artifacts",
+  "description": "A skill-style rulebook for deciding when HTML beats markdown and how to build it: restrained typography, SVG charts without a library, accessibility and print rules, and a verify-before-delivering checklist, with nine example pages.",
+  "source": "https://github.com/dogum/html-artifacts",
+  "license": "Apache-2.0",
+  "attribution": "Copyright 2026 Greg (dogum)",
+  "templates": [
+    {
+      "name": "comparison",
+      "title": "Side-by-side comparison",
+      "file": "comparison.html"
+    },
+    {
+      "name": "concept-explainer",
+      "title": "Concept explainer with live demo",
+      "file": "concept-explainer.html"
+    },
+    {
+      "name": "triage-editor",
+      "title": "Triage editor with export",
+      "file": "triage-editor.html"
+    },
+    {
+      "name": "status-report",
+      "title": "Weekly status report",
+      "file": "status-report.html"
+    },
+    {
+      "name": "flowchart",
+      "title": "Annotated flowchart",
+      "file": "flowchart.html"
+    },
+    {
+      "name": "deck",
+      "title": "Arrow-key slide deck",
+      "file": "deck.html"
+    },
+    {
+      "name": "code-review",
+      "title": "Annotated code review",
+      "file": "code-review.html"
+    },
+    {
+      "name": "design-tokens",
+      "title": "Design-token sheet",
+      "file": "design-tokens.html"
+    },
+    {
+      "name": "postmortem",
+      "title": "Incident post-mortem",
+      "file": "postmortem.html"
+    }
+  ]
+}

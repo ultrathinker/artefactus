@@ -1,0 +1,40 @@
+{
+  "id": "html-reports",
+  "name": "HTML reports",
+  "description": "Warm-earth report templates with a clay accent, serif headings and a built-in light/dark toggle: status report, incident report, plan, explainer, slide deck and a blank base. Fully inline, no libraries.",
+  "source": "https://github.com/andrewkobzev/html-reports",
+  "license": "MIT",
+  "attribution": "Copyright (c) 2026 Andrew Ko",
+  "templates": [
+    {
+      "name": "base",
+      "title": "Base canvas",
+      "file": "base.html"
+    },
+    {
+      "name": "status-report",
+      "title": "Status report",
+      "file": "status-report.html"
+    },
+    {
+      "name": "incident-report",
+      "title": "Incident report",
+      "file": "incident-report.html"
+    },
+    {
+      "name": "plan",
+      "title": "Implementation plan",
+      "file": "plan.html"
+    },
+    {
+      "name": "explainer",
+      "title": "Feature explainer",
+      "file": "explainer.html"
+    },
+    {
+      "name": "slide-deck",
+      "title": "Slide deck",
+      "file": "slide-deck.html"
+    }
+  ]
+}

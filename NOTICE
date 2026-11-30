@@ -1,0 +1,119 @@
+Artefactus - third-party notices
+
+Artefactus itself is licensed under the MIT License (file LICENSE), Copyright (c) 2026 Artefactus contributors.
+
+Artefactus ships style packs (folder styles/). Some are derived from open-source projects and bundle
+open-source libraries. Each pack keeps the full text of its license in styles/<pack>/LICENSE. The
+original copyright notices are reproduced below. The libraries the installed program contains are
+listed at the end.
+
+--------------------------------------------------------------------------------
+Style pack "anthropic-html"  (styles/anthropic-html)
+  Source:    https://github.com/anthropics/html-effectiveness
+  License:   MIT
+  Copyright: Copyright (c) 2026 Anthropic PBC
+  Use:       twelve example pages used as templates; each has one added <meta name="description"> line.
+
+--------------------------------------------------------------------------------
+Style pack "html-artifacts"  (styles/html-artifacts)
+  Source:    https://github.com/dogum/html-artifacts
+  License:   Apache License 2.0
+  Copyright: Copyright 2026 Greg (dogum)
+  Use:       guidance text condensed into GUIDE.md; nine example pages used as templates, each with one
+             added <meta name="description"> line.
+  Changes:   GUIDE.md is a condensed and edited version of the skill and reference files of the source.
+
+--------------------------------------------------------------------------------
+Style pack "anthropic-dashboard"  (styles/anthropic-dashboard)
+  Source:    https://github.com/anthropics/knowledge-work-plugins  (data/skills/build-dashboard)
+  License:   Apache License 2.0 (text taken from data/LICENSE of the source repository)
+  Copyright: Anthropic. The license file of the source repository leaves the copyright holder line
+             blank; the plugin manifest names "Anthropic" as the author.
+  Use:       guidance text condensed into GUIDE.md; templates/dashboard.html is assembled from the code
+             patterns of the skill.
+  Changes:   condensed and edited guidance; the template adds sample data, dark-theme CSS variables and
+             prior-period comparison logic.
+
+--------------------------------------------------------------------------------
+Style pack "html-reports"  (styles/html-reports)
+  Source:    https://github.com/andrewkobzev/html-reports
+  License:   MIT
+  Copyright: Copyright (c) 2026 Andrew Ko
+  Use:       six templates, design tokens and guidance condensed into GUIDE.md; each template has one added
+             <meta name="description"> line, and status-report.html has a small CSS fix for the bar chart.
+
+--------------------------------------------------------------------------------
+Style pack "artefactus"  (styles/artefactus)
+  Original work of the Artefactus project, MIT License, Copyright (c) 2026 Artefactus contributors.
+
+  Bundled library: Chart.js v4.5.1  (styles/artefactus/kit/chart.umd.min.js)
+  Source:    https://www.chartjs.org  -  https://github.com/chartjs/Chart.js
+  License:   MIT
+  Copyright: Copyright (c) 2014-2024 Chart.js Contributors
+  The anthropic-dashboard template loads the same library from the jsDelivr CDN at view time.
+
+--------------------------------------------------------------------------------
+Font "Manrope"  (src/Artefactus.Desktop/Assets/Fonts)
+  Source:    https://github.com/googlefonts/manrope  (static instances from Google Fonts)
+  License:   SIL Open Font License 1.1 (Assets/Fonts/OFL.txt; shipped as licenses/Manrope-OFL.txt)
+  Copyright: Copyright 2018 The Manrope Project Authors
+  Use:       the typeface of the windows of the application; the files are unchanged.
+
+--------------------------------------------------------------------------------
+Libraries inside the installed program
+
+The installer contains the .NET runtime and the NuGet packages below (the versions are in
+Directory.Packages.props; the transitive ones come with them).
+
+  .NET runtime, Microsoft.Data.Sqlite, System.Security.Cryptography.ProtectedData
+    Source:    https://github.com/dotnet/runtime  -  https://github.com/dotnet/efcore
+    License:   MIT
+    Copyright: Copyright (c) .NET Foundation and Contributors
+
+  Avalonia (Avalonia, Avalonia.Desktop, Avalonia.Themes.Fluent, Avalonia.Skia, Avalonia.Win32 and
+  the other packages of the framework), Avalonia.Angle.Windows.Natives
+    Source:    https://github.com/AvaloniaUI/Avalonia
+    License:   MIT; the ANGLE binaries under the BSD 3-Clause license of the ANGLE project
+    Copyright: Copyright (c) The AvaloniaUI Project; Copyright The ANGLE Project Authors
+
+  Avalonia.Controls.WebView
+    Source:    https://avaloniaui.net
+    License:   MIT
+    Copyright: Copyright (c) AvaloniaUI OU
+
+  MicroCom.Runtime
+    Source:    https://github.com/kekekeks/MicroCom
+    License:   MIT
+    Copyright: Copyright (c) 2021 Nikita Tsukanov
+
+  Tmds.DBus.Protocol
+    Source:    https://github.com/tmds/Tmds.DBus
+    License:   MIT
+    Copyright: Copyright (c) Tom Deseyn
+
+  SkiaSharp, HarfBuzzSharp (with the native Skia and HarfBuzz libraries)
+    Source:    https://github.com/mono/SkiaSharp
+    License:   MIT; Skia under the BSD 3-Clause license, HarfBuzz under the "Old MIT" license
+    Copyright: Copyright (c) Microsoft Corporation; Copyright (c) Google Inc. (Skia);
+               Copyright the HarfBuzz authors
+
+  Microsoft.Web.WebView2 (the WebView2 SDK and its loader)
+    Source:    https://aka.ms/webview
+    License:   BSD 3-Clause style license of the WebView2 SDK (LICENSE.txt of the package)
+    Copyright: Copyright (C) Microsoft Corporation. All rights reserved.
+
+  SQLitePCLRaw (bundle_e_sqlite3, core, lib.e_sqlite3, provider.e_sqlite3), with SQLite
+    Source:    https://github.com/ericsink/SQLitePCL.raw  -  https://sqlite.org
+    License:   Apache License 2.0; SQLite itself is in the public domain
+    Copyright: Copyright 2014-2024 SourceGear, LLC
+
+  Velopack
+    Source:    https://github.com/velopack/velopack
+    License:   MIT
+    Copyright: Copyright (c) Velopack Ltd.
+
+The tests also use xunit (Apache License 2.0) and Microsoft.NET.Test.Sdk (MIT); they are not part of
+the installed program.
+
+--------------------------------------------------------------------------------
+The sample names, companies and figures inside the templates are fictional.

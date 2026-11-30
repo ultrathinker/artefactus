@@ -1,0 +1,67 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The tray application: the window, the settings, thumbnails and the composition root. -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <AssemblyName>Artefactus</AssemblyName>
+    <RootNamespace>Artefactus.Desktop</RootNamespace>
+    <AssemblyTitle>Artefactus</AssemblyTitle>
+    <ApplicationIcon>Assets\app.ico</ApplicationIcon>
+    <!-- The manifest declares Windows 10: without it the native control host of the web view cannot create its layered child window. -->
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <RuntimeIdentifier Condition="$([MSBuild]::IsOSPlatform('Windows'))">win-x64</RuntimeIdentifier>
+    <SelfContained>false</SelfContained>
+    <!-- The WebView2 wrapper (Microsoft.Web.WebView2.Core) uses built-in COM interop to reach the browser of the web view. -->
+    <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
+    <!-- One hand-made COM event handler (the accelerator keys of the web view controller) uses function pointers. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Artefactus.Core\Artefactus.Core.csproj" />
+    <ProjectReference Include="..\Artefactus.Server\Artefactus.Server.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" />
+    <PackageReference Include="Avalonia.Controls.WebView" />
+    <PackageReference Include="Avalonia.Desktop" />
+    <PackageReference Include="Avalonia.Themes.Fluent" />
+    <PackageReference Include="Velopack" />
+    <!-- Only the managed Core wrapper is referenced: the package's own targets would add the WinForms and WPF wrappers too,
+         and the web view itself is created by Avalonia.Controls.WebView, so the loader is not needed either. -->
+    <PackageReference Include="Microsoft.Web.WebView2" ExcludeAssets="all" GeneratePathProperty="true" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="Microsoft.Web.WebView2.Core">
+      <HintPath>$(PkgMicrosoft_Web_WebView2)\lib_manual\netcoreapp3.0\Microsoft.Web.WebView2.Core.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <AvaloniaResource Include="Assets\app.ico" />
+    <AvaloniaResource Include="Assets\app-*.png" />
+    <AvaloniaResource Include="Assets\tray-*.png" />
+    <!-- The full logo ships next to the executable, for other sizes and uses later. -->
+    <None Include="..\..\assets\icon\artefactus.svg" Link="logo\artefactus.svg" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\assets\icon\artefactus-small.svg" Link="logo\artefactus-small.svg" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\assets\icon\artefactus-1024.png" Link="logo\artefactus-1024.png" CopyToOutputDirectory="PreserveNewest" />
+    <!-- Manrope, SIL Open Font License 1.1 (Assets/Fonts/OFL.txt). -->
+    <AvaloniaResource Include="Assets\Fonts\*.ttf" />
+    <None Include="Assets\Fonts\OFL.txt" Link="licenses\Manrope-OFL.txt" CopyToOutputDirectory="PreserveNewest" />
+    <!-- The license of the program and the notices of what it contains go with every installed copy. -->
+    <None Include="..\..\LICENSE" Link="licenses\LICENSE.txt" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\NOTICE" Link="licenses\NOTICE.txt" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <!-- The style packs ship next to the executable. -->
+  <ItemGroup>
+    <None Include="..\..\styles\**\*" LinkBase="styles" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Artefactus.Desktop.Tests" />
+  </ItemGroup>
+
+</Project>

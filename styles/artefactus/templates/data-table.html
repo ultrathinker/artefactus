@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Service inventory - 120 services</title>
+<meta name="description" content="Data table template: 120 rows with sortable columns, a text filter, a status filter, live row count, sticky header and CSV copy.">
+<link rel="stylesheet" href="/_kit/artefactus/artefactus.css">
+<script src="/_kit/artefactus/artefactus.js"></script>
+</head>
+<body>
+<main class="af-page af-page--wide">
+
+  <header class="af-header">
+    <p class="af-eyebrow">Data table</p>
+    <h1>Service inventory</h1>
+    <p class="af-lede">Every production service with its owner, load, latency and cost. Click a column header to sort, type to filter.</p>
+    <ul class="af-meta">
+      <li><strong>Services</strong> 120</li>
+      <li><strong>Snapshot</strong> Nov 24, 2026</li>
+      <li><strong>Source</strong> service catalog (sample data)</li>
+    </ul>
+  </header>
+
+  <div class="af-toolbar af-no-print">
+    <input class="af-input" type="search" placeholder="Filter by any column..." aria-label="Filter rows" data-af-filter="#services" style="min-width:16rem">
+    <select class="af-input" aria-label="Status" data-af-filter="#services" data-af-filter-col="5">
+      <option value="">Any status</option>
+      <option>Healthy</option>
+      <option>Degraded</option>
+      <option>Maintenance</option>
+      <option>Down</option>
+    </select>
+    <select class="af-input" aria-label="Tier" data-af-filter="#services" data-af-filter-col="4">
+      <option value="">Any tier</option>
+      <option>Tier 1</option>
+      <option>Tier 2</option>
+      <option>Tier 3</option>
+    </select>
+    <button class="af-btn af-btn--sm" type="button" data-af-copy-csv="#services">Copy as CSV</button>
+    <span class="af-count" data-af-count="#services"></span>
+  </div>
+
+  <div class="af-table-wrap af-table-wrap--scroll">
+    <table id="services" class="af-zebra af-compact" data-sortable data-sort-default="6:desc">
+      <thead>
+        <tr>
+          <th>ID</th><th>Service</th><th>Team</th><th>Region</th><th>Tier</th><th>Status</th>
+          <th>Requests / day</th><th>p95 (ms)</th><th>Errors (%)</th><th>Cost ($/mo)</th><th>Last deploy</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <footer class="af-footer">
+    <p>Numbers are sample data. Numeric columns are detected automatically and right-aligned; empty cells always sort last.</p>
+  </footer>
+</main>
+
+<script>
+  var ROWS = [["SVC-001","auth-web","Platform","eu-central","Tier 3","Healthy",112360,291,0.33,231,"2026-11-23"],["SVC-002","recs-sync","Mobile","ap-northeast","Tier 2","Healthy",763851,62,0.25,1416,"2026-10-12"],["SVC-003","checkout-cache-v2","Growth","us-east","Tier 1","Healthy",5171815,291,0.17,5351,"2026-08-11"],["SVC-004","inventory-api","Growth","us-west","Tier 2","Down",1480828,215,5.38,3996,"2026-11-05"],["SVC-005","metrics-api","Mobile","ap-south","Tier 2","Healthy",1705476,74,0.14,4462,"2026-08-29"],["SVC-006","notify-cache","Payments","ap-south","Tier 3","Healthy",77044,196,0.19,206,"2026-11-13"],["SVC-007","notify-sync","Platform","ap-south","Tier 2","Degraded",795376,175,1.55,921,"2026-10-13"],["SVC-008","billing-events","Growth","eu-west","Tier 1","Healthy",7883904,179,0.35,15862,"2026-10-16"],["SVC-009","payments-sync","Payments","ap-northeast","Tier 2","Healthy",184199,414,0.07,249,"2026-09-02"],["SVC-010","catalog-events","Payments","eu-west","Tier 1","Degraded",1169494,431,0.88,2216,"2026-09-03"],["SVC-011","shipping-cache","Payments","eu-central","Tier 1","Healthy",4210631,220,0.03,10568,"2026-09-03"],["SVC-012","shipping-events","Core","eu-central","Tier 1","Healthy",4576542,368,0.27,8171,"2026-08-13"],["SVC-013","media-events-v2","Mobile","us-west","Tier 3","Healthy",180553,270,0.32,612,"2026-08-15"],["SVC-014","recs-worker","Mobile","ap-south","Tier 1","Degraded",4100515,614,2.0,5817,"2026-08-07"],["SVC-015","gateway-cache-v2","Platform","ap-south","Tier 2","Healthy",179286,169,0.32,605,"2026-09-16"],["SVC-016","media-cache","Data","eu-central","Tier 3","Healthy",173543,284,0.36,623,"2026-10-09"],["SVC-017","payments-events","Core","eu-central","Tier 3","Degraded",152288,717,1.54,404,"2026-08-31"],["SVC-018","inventory-sync","Mobile","ap-northeast","Tier 2","Healthy",771916,362,0.39,1209,"2026-11-16"],["SVC-019","shipping-web-v2","Growth","eu-west","Tier 2","Healthy",859015,190,0.15,1805,"2026-09-06"],["SVC-020","catalog-api","Growth","eu-central","Tier 3","Healthy",41430,176,0.11,257,"2026-10-24"],["SVC-021","profile-events","Growth","ap-northeast","Tier 2","Healthy",808429,77,0.23,1581,"2026-08-20"],["SVC-022","gateway-cache","Core","eu-central","Tier 3","Healthy",106334,177,0.02,457,"2026-08-20"],["SVC-023","notify-web","Payments","eu-west","Tier 2","Healthy",1096812,262,0.11,2955,"2026-10-30"],["SVC-024","reports-events-v2","Data","ap-south","Tier 3","Healthy",87777,234,0.21,486,"2026-10-06"],["SVC-025","payments-web","Growth","eu-west","Tier 1","Healthy",3980942,311,0.05,6188,"2026-09-01"],["SVC-026","payments-api-v2","Data","eu-central","Tier 1","Healthy",1951204,195,0.03,2053,"2026-10-14"],["SVC-027","inventory-events","Payments","ap-northeast","Tier 2","Degraded",1189073,282,0.42,2849,"2026-09-01"],["SVC-028","gateway-api","Platform","ap-south","Tier 1","Healthy",4452215,339,0.17,11470,"2026-11-09"],["SVC-029","media-web","Payments","eu-central","Tier 2","Healthy",1784525,403,0.11,4340,"2026-10-11"],["SVC-030","profile-sync-v2","Platform","ap-south","Tier 1","Healthy",815896,89,0.02,1946,"2026-08-26"],["SVC-031","catalog-worker","Payments","eu-central","Tier 3","Healthy",145832,190,0.36,350,"2026-09-24"],["SVC-032","billing-web","Payments","eu-central","Tier 3","Healthy",51982,293,0.2,293,"2026-10-23"],["SVC-033","notify-web-v2","Payments","eu-west","Tier 1","Healthy",4393436,293,0.17,7989,"2026-11-12"],["SVC-034","billing-worker","Growth","us-west","Tier 2","Healthy",1583282,126,0.34,2713,"2026-08-22"],["SVC-035","notify-worker","Growth","ap-northeast","Tier 1","Degraded",1895358,523,2.31,3442,"2026-09-07"],["SVC-036","shipping-web","Platform","ap-northeast","Tier 1","Healthy",7876718,192,0.22,10779,"2026-09-03"],["SVC-037","checkout-events","Payments","ap-northeast","Tier 1","Healthy",5596990,211,0.29,7593,"2026-08-18"],["SVC-038","media-web-v2","Data","us-east","Tier 1","Healthy",1431051,246,0.17,1699,"2026-10-31"],["SVC-039","orders-events","Mobile","us-west","Tier 1","Healthy",3614718,319,0.11,4140,"2026-09-10"],["SVC-040","search-cache","Growth","us-west","Tier 2","Healthy",1793821,90,0.29,2885,"2026-08-18"],["SVC-041","auth-worker","Payments","us-west","Tier 3","Healthy",98273,292,0.03,263,"2026-10-20"],["SVC-042","metrics-sync","Growth","us-west","Tier 1","Healthy",6789015,319,0.17,11966,"2026-08-10"],["SVC-043","auth-api","Growth","ap-northeast","Tier 2","Degraded",1706988,244,1.94,3480,"2026-11-20"],["SVC-044","search-events","Data","us-west","Tier 2","Healthy",327860,314,0.39,496,"2026-11-14"],["SVC-045","payments-worker","Platform","ap-northeast","Tier 2","Degraded",1722431,468,2.04,3437,"2026-09-30"],["SVC-046","gateway-events","Mobile","eu-central","Tier 1","Maintenance",2697773,135,0.04,5442,"2026-08-06"],["SVC-047","metrics-events","Growth","us-east","Tier 2","Healthy",791080,123,0.05,970,"2026-10-03"],["SVC-048","auth-api-v2","Core","eu-west","Tier 2","Healthy",1795722,328,0.26,4657,"2026-08-03"],["SVC-049","reports-events","Payments","us-east","Tier 1","Healthy",8089552,383,0.38,9148,"2026-11-08"],["SVC-050","search-web","Mobile","eu-west","Tier 2","Healthy",1625434,57,0.19,3066,"2026-09-24"],["SVC-051","payments-api","Data","eu-west","Tier 3","Healthy",154429,276,0.25,656,"2026-08-16"],["SVC-052","catalog-cache","Core","eu-central","Tier 2","Healthy",670022,267,0.21,1759,"2026-08-31"],["SVC-053","payments-worker-v2","Data","eu-central","Tier 3","Healthy",113956,362,0.27,443,"2026-09-13"],["SVC-054","payments-cache","Platform","eu-central","Tier 1","Down",8797011,632,1.27,18955,"2026-10-31"],["SVC-055","orders-sync","Data","eu-central","Tier 2","Maintenance",1594703,415,0.13,1548,"2026-10-20"],["SVC-056","shipping-sync-v2","Core","us-west","Tier 3","Healthy",60498,123,0.3,287,"2026-11-05"],["SVC-057","recs-api","Payments","eu-west","Tier 3","Degraded",136016,648,0.98,358,"2026-09-04"],["SVC-058","notify-api","Mobile","us-west","Tier 2","Healthy",288693,276,0.09,724,"2026-10-26"],["SVC-059","media-worker","Payments","ap-northeast","Tier 1","Healthy",5131009,313,0.29,4937,"2026-09-11"],["SVC-060","checkout-web","Mobile","us-east","Tier 3","Healthy",193482,395,0.03,663,"2026-08-27"],["SVC-061","catalog-worker-v2","Payments","eu-central","Tier 1","Degraded",1261583,607,0.16,3235,"2026-11-03"],["SVC-062","orders-cache","Mobile","us-west","Tier 2","Healthy",476882,160,0.28,956,"2026-09-10"],["SVC-063","auth-web-v2","Growth","eu-west","Tier 2","Healthy",512003,308,0.35,1294,"2026-08-29"],["SVC-064","recs-events","Mobile","us-west","Tier 3","Healthy",184971,323,0.04,237,"2026-08-18"],["SVC-065","profile-api","Mobile","ap-south","Tier 1","Maintenance",7069975,43,0.22,14301,"2026-10-29"],["SVC-066","reports-worker","Core","eu-west","Tier 2","Healthy",231592,359,0.04,454,"2026-10-25"],["SVC-067","reports-api","Core","eu-central","Tier 1","Healthy",2107833,321,0.18,5204,"2026-09-10"],["SVC-068","search-worker","Mobile","eu-central","Tier 2","Degraded",1038742,517,0.4,1627,"2026-08-05"],["SVC-069","media-cache-v2","Core","eu-central","Tier 2","Degraded",1554348,167,0.57,3846,"2026-09-21"],["SVC-070","recs-web","Payments","eu-central","Tier 3","Degraded",34470,456,2.34,334,"2026-10-11"],["SVC-071","metrics-web","Data","eu-west","Tier 3","Healthy",41171,400,0.26,218,"2026-08-28"],["SVC-072","media-events","Core","ap-south","Tier 3","Down",44474,436,4.68,151,"2026-07-28"],["SVC-073","billing-cache","Growth","ap-northeast","Tier 2","Degraded",955360,655,0.83,1174,"2026-10-07"],["SVC-074","shipping-api","Platform","ap-south","Tier 3","Healthy",163242,41,0.35,393,"2026-09-24"],["SVC-075","orders-web","Data","ap-northeast","Tier 3","Healthy",203459,396,0.27,438,"2026-10-30"],["SVC-076","gateway-worker","Platform","ap-northeast","Tier 1","Healthy",6393793,84,0.02,7660,"2026-10-16"],["SVC-077","inventory-cache","Core","eu-west","Tier 1","Healthy",4986455,145,0.16,9194,"2026-08-12"],["SVC-078","gateway-sync","Platform","eu-west","Tier 3","Healthy",58027,121,0.35,246,"2026-09-05"],["SVC-079","catalog-web","Growth","ap-south","Tier 3","Healthy",206439,249,0.09,458,"2026-07-27"],["SVC-080","reports-cache","Growth","ap-south","Tier 3","Healthy",51536,184,0.31,194,"2026-10-13"],["SVC-081","profile-worker","Platform","eu-central","Tier 2","Healthy",940754,65,0.05,1539,"2026-09-22"],["SVC-082","auth-cache","Growth","eu-west","Tier 3","Healthy",62096,411,0.1,351,"2026-11-03"],["SVC-083","billing-web-v2","Core","us-west","Tier 2","Healthy",1877493,235,0.12,3617,"2026-11-09"],["SVC-084","catalog-sync-v2","Growth","us-west","Tier 3","Healthy",111576,317,0.03,325,"2026-10-14"],["SVC-085","checkout-worker","Core","ap-northeast","Tier 1","Down",8360344,147,4.2,10048,"2026-09-03"],["SVC-086","recs-cache","Data","us-west","Tier 3","Healthy",83598,287,0.31,381,"2026-10-24"],["SVC-087","profile-web","Mobile","eu-west","Tier 2","Healthy",1435676,343,0.35,2286,"2026-08-22"],["SVC-088","metrics-worker","Data","eu-central","Tier 1","Healthy",2866020,378,0.07,5050,"2026-09-27"],["SVC-089","search-api-v2","Growth","eu-west","Tier 2","Down",890344,259,4.11,1856,"2026-10-10"],["SVC-090","metrics-cache-v2","Core","eu-west","Tier 1","Maintenance",7901305,104,0.37,10700,"2026-08-11"],["SVC-091","notify-events","Data","eu-west","Tier 3","Healthy",84432,144,0.08,222,"2026-09-12"],["SVC-092","inventory-web","Platform","ap-northeast","Tier 1","Maintenance",2648238,179,0.23,5792,"2026-08-19"],["SVC-093","shipping-cache-v2","Core","ap-south","Tier 2","Healthy",228916,414,0.12,628,"2026-11-12"],["SVC-094","checkout-sync","Payments","ap-south","Tier 3","Healthy",195867,128,0.21,485,"2026-09-17"],["SVC-095","inventory-cache-v2","Core","eu-central","Tier 1","Healthy",6852772,129,0.35,16248,"2026-11-07"],["SVC-096","checkout-cache","Data","ap-south","Tier 1","Healthy",2122907,363,0.02,5125,"2026-09-09"],["SVC-097","shipping-sync","Core","ap-northeast","Tier 2","Healthy",1552562,60,0.06,3765,"2026-09-30"],["SVC-098","catalog-events-v2","Platform","eu-west","Tier 3","Healthy",187553,258,0.05,428,"2026-08-26"],["SVC-099","gateway-api-v2","Mobile","us-east","Tier 3","Healthy",204466,65,0.07,601,"2026-08-08"],["SVC-100","billing-sync","Platform","ap-south","Tier 1","Healthy",5590328,93,0.03,12867,"2026-11-19"],["SVC-101","reports-web","Data","us-west","Tier 1","Maintenance",7214808,113,0.09,10495,"2026-08-20"],["SVC-102","catalog-sync","Core","ap-south","Tier 3","Healthy",154818,223,0.23,407,"2026-11-22"],["SVC-103","inventory-worker","Platform","us-east","Tier 3","Degraded",201687,81,1.26,543,"2026-08-19"],["SVC-104","reports-sync","Platform","ap-south","Tier 3","Healthy",179119,326,0.33,361,"2026-08-29"],["SVC-105","checkout-api","Growth","ap-northeast","Tier 2","Healthy",1732197,327,0.39,3352,"2026-09-19"],["SVC-106","auth-events","Platform","us-east","Tier 1","Healthy",1721047,125,0.19,2905,"2026-10-28"],["SVC-107","shipping-worker","Platform","us-east","Tier 1","Healthy",9554948,379,0.25,21150,"2026-10-29"],["SVC-108","search-sync","Growth","eu-central","Tier 3","Healthy",85245,293,0.35,319,"2026-09-14"],["SVC-109","search-api","Platform","ap-northeast","Tier 1","Healthy",8725609,385,0.2,18266,"2026-10-30"],["SVC-110","metrics-cache","Payments","eu-central","Tier 3","Degraded",22187,146,0.76,142,"2026-08-15"],["SVC-111","media-sync","Payments","eu-central","Tier 2","Healthy",1475749,307,0.04,3390,"2026-09-03"],["SVC-112","media-api","Payments","eu-west","Tier 1","Maintenance",1153200,87,0.37,1466,"2026-10-22"],["SVC-113","gateway-web","Growth","ap-south","Tier 1","Healthy",1776426,387,0.08,4257,"2026-11-02"],["SVC-114","profile-cache","Mobile","us-east","Tier 3","Healthy",178858,383,0.07,321,"2026-07-29"],["SVC-115","orders-worker","Growth","us-west","Tier 2","Healthy",1063041,151,0.1,2864,"2026-07-27"],["SVC-116","auth-sync","Payments","ap-south","Tier 1","Down",5525778,416,4.32,13137,"2026-08-05"],["SVC-117","notify-cache-v2","Data","us-west","Tier 1","Maintenance",3263265,288,0.35,7327,"2026-10-04"],["SVC-118","profile-sync","Platform","ap-northeast","Tier 3","Healthy",107096,265,0.16,425,"2026-10-20"],["SVC-119","billing-api","Platform","us-west","Tier 3","Healthy",41929,338,0.15,267,"2026-08-15"],["SVC-120","orders-api","Data","us-east","Tier 1","Healthy",3857449,400,0.17,3834,"2026-07-31"]];
+  var STATUS_CLASS = { Healthy: 'ok', Degraded: 'warn', Maintenance: 'info', Down: 'danger' };
+
+  var tbody = document.querySelector('#services tbody');
+  var html = [];
+  ROWS.forEach(function (r) {
+    html.push('<tr>' +
+      '<td>' + r[0] + '</td>' +
+      '<td><strong>' + r[1] + '</strong></td>' +
+      '<td>' + r[2] + '</td>' +
+      '<td>' + r[3] + '</td>' +
+      '<td>' + r[4] + '</td>' +
+      '<td><span class="af-badge af-badge--' + STATUS_CLASS[r[5]] + '">' + r[5] + '</span></td>' +
+      '<td>' + Artefactus.fmt.number(r[6]) + '</td>' +
+      '<td>' + r[7] + '</td>' +
+      '<td>' + r[8].toFixed(2) + '</td>' +
+      '<td>' + Artefactus.fmt.number(r[9]) + '</td>' +
+      '<td>' + r[10] + '</td>' +
+      '</tr>');
+  });
+  tbody.innerHTML = html.join('');
+
+  // The rows are created by script, so ask the kit to wire up sorting and filters now.
+  Artefactus.initTables();
+</script>
+</body>
+</html>
