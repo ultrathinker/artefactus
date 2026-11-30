@@ -47,6 +47,13 @@ the installer.
 The program is installed per user into `%LOCALAPPDATA%\ArtefactusApp` and keeps its data (artifacts, database,
 settings, logs) in `%LOCALAPPDATA%\Artefactus`.
 
+### Update
+
+Settings > About > **Check for updates** looks at the releases of this repository; when there is a newer version,
+**Download and install** fetches it, puts it in place and starts Artefactus again. Your artifacts and settings stay
+as they are. Artefactus never looks for updates on its own: it asks GitHub only when you press the button (or run
+`Artefactus.exe --update`). A copy from the portable zip does not update itself.
+
 ## Connect an agent
 
 The MCP server speaks streamable HTTP on `http://127.0.0.1:39300/mcp`. On the same machine no token is needed.
@@ -100,6 +107,7 @@ Artefactus.exe --background          start in the tray without a window
 Artefactus.exe --import <path> [--title <text>] [--project <name>] [--category <name>] [--tags a,b]
                                      copy an .html file or a folder into a new artifact
 Artefactus.exe --data <folder>       keep the data in another folder
+Artefactus.exe --update              look for a newer version and install it (the same as the button in the settings)
 Artefactus.exe --version             print the version
 ```
 

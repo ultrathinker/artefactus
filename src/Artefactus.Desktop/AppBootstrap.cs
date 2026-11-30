@@ -17,6 +17,7 @@ public sealed class AppBootstrap : IAsyncDisposable
     readonly InstanceChannelServer _channel;
     DesktopShell? _shell;
     bool _stopped;
+    bool _customDataRoot;
 
     AppBootstrap(ArtefactusPaths paths, JsonSettingsStore settings, ArtifactStore store, StyleRegistry styles, DpapiLanTokenStore token,
         ArtefactusServer server, IAutostart autostart, MaintenanceScheduler maintenance, ThumbnailService thumbnails)
@@ -69,7 +70,10 @@ public sealed class AppBootstrap : IAsyncDisposable
             new EdgeThumbnailCapturer(EdgeThumbnailCapturer.FindEdge(), paths.EdgeProfile),
             new AvaloniaThumbnailImaging(), () => settings.Current.ContentPort);
 
-        var bootstrap = new AppBootstrap(paths, settings, store, styles, token, server, autostart, maintenance, thumbnails);
+        var bootstrap = new AppBootstrap(paths, settings, store, styles, token, server, autostart, maintenance, thumbnails)
+        {
+            _customDataRoot = customDataRoot,
+        };
         bootstrap._channel.Start();
         AppLog.Info("Artefactus started; data folder " + paths.Root + ".");
         return bootstrap;
@@ -89,6 +93,8 @@ public sealed class AppBootstrap : IAsyncDisposable
             DataFolder = Paths.Root,
             Thumbnails = _thumbnails,
             RestartAfterCrash = true,
+            Updater = OperatingSystem.IsWindows() ? new VelopackUpdater() : new NoUpdater(),
+            StartArguments = _customDataRoot ? ["--data", Paths.Root] : [],
         });
         // Agents can bring the window forward on an artifact (MCP show_artifact).
         _server.Presenter = _shell.Presenter;
@@ -105,6 +111,11 @@ public sealed class AppBootstrap : IAsyncDisposable
                 return new InstanceResponse(true);
             case InstanceRequest.Import:
                 return await CommandLineImport.RunAsync(_store, request.ToImportCommand()).ConfigureAwait(false);
+            case InstanceRequest.Update:
+                if (_shell is null) return new InstanceResponse(false, "The window is not ready yet.");
+                var (ok, message, leaving) = await _shell.Updates.UpdateNowAsync().ConfigureAwait(false);
+                // The program ends only after the answer has reached the second start.
+                return new InstanceResponse(ok, message) { AfterSent = leaving ? _shell.Updates.Leave : null };
             default:
                 return new InstanceResponse(false, "Unknown request '" + request.Command + "'.");
         }

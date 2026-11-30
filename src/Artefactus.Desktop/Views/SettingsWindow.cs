@@ -50,6 +50,7 @@ public sealed class SettingsWindow : Window
         Content = new Border { Padding = new Thickness(8, 12, 0, 0), Child = _tabs };
 
         _model.PropertyChanged += OnModelChanged;
+        _model.Updates.PropertyChanged += OnModelChanged;
         _model.Categories.CollectionChanged += (_, _) => Refresh();
         _model.Trash.CollectionChanged += (_, _) => Refresh();
         TitleBar.Slate(this);
@@ -57,6 +58,7 @@ public sealed class SettingsWindow : Window
         Closed += (_, _) =>
         {
             _model.PropertyChanged -= OnModelChanged;
+            _model.Updates.PropertyChanged -= OnModelChanged;
             _model.Dispose();
         };
         Refresh();
@@ -485,9 +487,27 @@ public sealed class SettingsWindow : Window
             licenses.Children.Add(Ui.Wrap(line, 12, "TextDim"));
         }
 
+        // The update: one line that says where it stands, a button to look and, once a newer version is found, one to
+        // install it. Nothing is asked of the network before the first press.
+        var updates = _model.Updates;
+        var updateStatus = Ui.Wrap("", 12.5, "TextDim");
+        updateStatus.Name = "UpdateStatus";
+        var check = Ui.TextButton(Strings.CheckForUpdates, () => _ = updates.CheckAsync(), name: "CheckUpdatesButton");
+        var install = Ui.TextButton(Strings.InstallUpdate, () => _ = updates.InstallAsync(), "accent", "InstallUpdateButton");
+        _refreshers.Add(() =>
+        {
+            updateStatus.Text = updates.Status;
+            check.IsEnabled = updates.CanCheck;
+            install.IsVisible = updates.Available is not null;
+            install.IsEnabled = updates.CanInstall;
+        });
+
         return Ui.Column(14,
             Ui.Row(14, icon, title),
             Ui.Wrap(Strings.AboutText, 13, "TextMain"),
+            Section(Strings.UpdatesSection),
+            updateStatus,
+            Ui.Row(8, check, install),
             Section(Strings.StylePackLicenses),
             licenses,
             Section(Strings.DataFolder),

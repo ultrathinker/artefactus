@@ -9,15 +9,20 @@ public sealed record StartupOptions
     public const string Usage =
         "Usage: Artefactus [--background] [--data <folder>]\n" +
         "       Artefactus --import <file.html|folder> [--title <text>] [--project <name>] [--category <name>] [--tags a,b]\n" +
+        "       Artefactus --update\n" +
         "       Artefactus --version\n" +
         "  --background  start in the tray without the window (used by Start with Windows)\n" +
         "  --data        keep the data in this folder instead of %LOCALAPPDATA%\\Artefactus\n" +
         "  --import      copy an .html file or a folder into the store and publish it; a running copy does the import\n" +
+        "  --update      look for a newer version in the releases on GitHub and install it; a running copy does it and starts again\n" +
         "  --version     print the version and exit\n";
 
     public bool ShowVersion { get; init; }
 
     public bool Background { get; init; }
+
+    /// <summary>Look for a newer version and install it (the same as the button in the settings).</summary>
+    public bool Update { get; init; }
 
     /// <summary>Windows started the program again after it ended unexpectedly (see CrashGuard.RestartByWindows).</summary>
     public bool Recovered { get; init; }
@@ -48,6 +53,9 @@ public sealed record StartupOptions
                     break;
                 case "--background":
                     parsed = parsed with { Background = true };
+                    break;
+                case "--update":
+                    parsed = parsed with { Update = true };
                     break;
                 case "--data":
                     if (!TakeValue(args, ref i, out var data)) return Fail(arg, "a folder", out error);
@@ -84,6 +92,12 @@ public sealed record StartupOptions
         if (importPath is null && importOnly.Count > 0)
         {
             error = importOnly[0] + " only goes with --import.";
+            return false;
+        }
+
+        if (parsed.Update && (importPath is not null || parsed.Background))
+        {
+            error = "--update goes alone (with --data when the data is in another folder).";
             return false;
         }
 

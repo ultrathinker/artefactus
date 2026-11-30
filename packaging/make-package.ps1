@@ -8,7 +8,10 @@
     executable, and packs it with Velopack into:
         <OutDir>\release\ArtefactusApp-win-Setup.exe      the installer
         <OutDir>\release\ArtefactusApp-<version>-win-full.nupkg
-        <OutDir>\release\releases.win.json                the update feed file, if a feed is published later
+        <OutDir>\release\releases.win.json                the list of versions the program reads when it updates itself
+
+    A GitHub release carries the installer, the portable zip, the -full.nupkg and releases.win.json (with
+    assets.win.json and RELEASES next to them): the program updates itself from the last two.
 
     The script writes only under -OutDir, never into the repository, and deletes nothing. It does not
     start the installer, publish anything or write to the registry. The pack id is ArtefactusApp,

@@ -71,7 +71,7 @@ public sealed class SingleInstanceGuard : IDisposable
     }
 }
 
-/// <summary>A request from a second start to the running copy: "show" or "import".</summary>
+/// <summary>A request from a second start to the running copy: "show", "import" or "update".</summary>
 public sealed record InstanceRequest(
     string Command,
     string? Path = null,
@@ -82,6 +82,7 @@ public sealed record InstanceRequest(
 {
     public const string Show = "show";
     public const string Import = "import";
+    public const string Update = "update";
 
     public static InstanceRequest ForImport(ImportCommand command) =>
         new(Import, System.IO.Path.GetFullPath(command.Path), command.Title, command.Project, command.Category, command.Tags);
@@ -89,7 +90,12 @@ public sealed record InstanceRequest(
     public ImportCommand ToImportCommand() => new(Path ?? "", Title, Project, Category, Tags ?? []);
 }
 
-public sealed record InstanceResponse(bool Ok, string? Message = null, string? Id = null, int Version = 0);
+public sealed record InstanceResponse(bool Ok, string? Message = null, string? Id = null, int Version = 0)
+{
+    /// <summary>What the running copy does once the answer has reached the other side (ending itself for an update).</summary>
+    [JsonIgnore]
+    public Action? AfterSent { get; init; }
+}
 
 [JsonSerializable(typeof(InstanceRequest))]
 [JsonSerializable(typeof(InstanceResponse))]
@@ -176,6 +182,7 @@ public sealed class InstanceChannelServer : IAsyncDisposable
         await pipe.FlushAsync(ct).ConfigureAwait(false);
         // The answer must reach the other side before this end of the pipe goes away.
         if (OperatingSystem.IsWindows()) pipe.WaitForPipeDrain();
+        response.AfterSent?.Invoke();
     }
 
     internal static async Task<string?> ReadLineAsync(Stream stream, CancellationToken ct)

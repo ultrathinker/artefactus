@@ -60,7 +60,16 @@ An artifact is HTML and JavaScript written by an AI agent: treat it like any web
 - Everything lives in `%LOCALAPPDATA%\Artefactus`: the artifacts, a SQLite database, settings and logs. The files
   are not encrypted; they are protected by your Windows account.
 - The logs record tool calls (caller address, tool name, artifact id, result), never the content of an artifact.
-- Artefactus sends nothing to any server of its own: there is no telemetry and no update check.
+- Artefactus sends nothing to any server of its own: there is no telemetry and no update check in the background.
+
+### Updates
+
+- The program looks for a new version only when the owner asks: the button in Settings > About, or
+  `Artefactus.exe --update`. It then reads the public releases of `github.com/ultrathinker/artefactus` over HTTPS,
+  without an account or a token, and sends nothing but that request.
+- The update package is downloaded from the release and checked against the checksum in the list of versions of
+  the same release before it is used (Velopack). The packages are not code-signed: the trust is in HTTPS and in the
+  GitHub account that publishes the releases.
 
 ## Out of scope
 

@@ -46,6 +46,7 @@ internal static class Program
 
         using var guard = SingleInstanceGuard.TryAcquire(paths.Root);
         if (guard is null) return HandOff(options, paths);
+        if (options.Update) return UpdateWithoutWindow();
         if (options.Import is { } import) return ImportWithoutWindow(import, paths);
         return RunDesktop(options, paths);
     }
@@ -85,11 +86,14 @@ internal static class Program
 
     public static AppBuilder BuildAvaloniaApp() => AppBuilder.Configure<App>().UsePlatformDetect();
 
-    /// <summary>A second start: the running copy shows its window, or does the import, and this process ends.</summary>
+    /// <summary>A second start: the running copy shows its window, does the import or updates itself, and this process ends.</summary>
     static int HandOff(StartupOptions options, ArtefactusPaths paths)
     {
-        var request = options.Import is { } import ? InstanceRequest.ForImport(import) : new InstanceRequest(InstanceRequest.Show);
-        var timeout = options.Import is null ? TimeSpan.FromSeconds(5) : TimeSpan.FromMinutes(5);
+        var request = options.Update ? new InstanceRequest(InstanceRequest.Update)
+            : options.Import is { } import ? InstanceRequest.ForImport(import)
+            : new InstanceRequest(InstanceRequest.Show);
+        // An update downloads the whole package before it answers.
+        var timeout = options.Update ? TimeSpan.FromMinutes(30) : options.Import is null ? TimeSpan.FromSeconds(5) : TimeSpan.FromMinutes(5);
         var response = InstanceChannelClient.SendAsync(InstanceChannelServer.PipeNameFor(paths.Root), request, timeout)
             .GetAwaiter().GetResult();
         if (response is null)
@@ -101,6 +105,40 @@ internal static class Program
         if (!string.IsNullOrEmpty(response.Message))
             (response.Ok ? Console.Out : Console.Error).WriteLine(response.Message);
         return response.Ok ? 0 : 1;
+    }
+
+    /// <summary>--update with no copy running: the newer version is downloaded and put in place; nothing is started.</summary>
+    static int UpdateWithoutWindow()
+    {
+        try
+        {
+            var updater = new VelopackUpdater();
+            if (!updater.IsInstalledCopy)
+            {
+                Console.Error.WriteLine(Strings.UpdateNotInstalled);
+                return 1;
+            }
+
+            var found = updater.CheckAsync().GetAwaiter().GetResult();
+            if (found is null)
+            {
+                AppLog.Info("No newer version in the releases.");
+                Console.Out.WriteLine(Strings.UpdateLatest(SettingsViewModel.AppVersion));
+                return 0;
+            }
+
+            updater.DownloadAsync(found, _ => { }).GetAwaiter().GetResult();
+            updater.ApplyAfterExit(found, restart: false, []);
+            AppLog.Info("Version " + found.Version + " is downloaded; the updater puts it in place.");
+            Console.Out.WriteLine(Strings.UpdateInstalledQuietly(found.Version));
+            return 0;
+        }
+        catch (Exception e) when (e is not OutOfMemoryException)
+        {
+            AppLog.Error("The update failed.", e);
+            Console.Error.WriteLine(Strings.UpdateFailed(e.Message));
+            return 1;
+        }
     }
 
     /// <summary>--import with no copy running: the store is opened here, the import is done, and nothing else starts.</summary>

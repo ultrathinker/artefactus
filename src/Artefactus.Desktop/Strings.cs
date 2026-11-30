@@ -134,6 +134,28 @@ public static class Strings
     public const string DeleteForeverTitle = "Delete for good";
     public const string TrashEmpty = "The trash is empty.";
     public const string AboutText = "A local home for the HTML artefacts of your agents.";
+    public const string UpdatesSection = "Updates";
+    public const string CheckForUpdates = "Check for updates";
+    public const string InstallUpdate = "Download and install";
+    public const string UpdateIdle = "Artefactus looks for a new version only when you ask: it reads the releases of the project on GitHub.";
+    public const string UpdateChecking = "Looking at the releases on GitHub...";
+    public const string UpdateBusy = "An update is being looked for or downloaded already.";
+    public const string UpdateNotInstalled =
+        "This copy was not set up by the installer, so it cannot update itself. The new versions are on the releases page of the project.";
+
+    public static string UpdateLatest(string version) => $"Artefactus {version} is the latest version.";
+
+    public static string UpdateAvailable(string version, long bytes) =>
+        $"Version {version} is available ({Math.Max(1, (int)Math.Round(bytes / 1048576.0))} MB).";
+
+    public static string UpdateDownloading(int percent) => $"Downloading: {percent} %";
+
+    public static string UpdateInstalling(string version) =>
+        $"Version {version} is downloaded. Artefactus closes, puts it in place and starts again.";
+
+    public static string UpdateInstalledQuietly(string version) => $"Version {version} is downloaded and is put in place now.";
+
+    public static string UpdateFailed(string reason) => $"The update did not work: {reason}";
     public const string StylePackLicenses = "Style packs";
 
     public static string StoreReadFailed(string reason) => "The store could not be read: " + reason;

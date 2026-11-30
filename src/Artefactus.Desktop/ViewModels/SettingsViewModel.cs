@@ -39,8 +39,9 @@ public sealed class SettingsViewModel : ObservableObject, IDisposable
 
     public SettingsViewModel(ISettingsStore settings, IArtifactStore store, IStyleRegistry styles, ILanTokenStore token,
         IServerControl server, IAutostart autostart, IClipboardService clipboard, IShellService shell, IConfirmer confirmer,
-        IUiDispatcher ui, string dataFolder, Action openGallery)
+        IUiDispatcher ui, string dataFolder, Action openGallery, UpdateFlow? updates = null)
     {
+        Updates = updates ?? new UpdateFlow(new NoUpdater(), ui, () => [], () => { });
         _settings = settings;
         _store = store;
         _styles = styles;
@@ -569,6 +570,9 @@ public sealed class SettingsViewModel : ObservableObject, IDisposable
     }
 
     // About
+
+    /// <summary>The update of the program; it looks for a new version only when the owner presses the button.</summary>
+    public UpdateFlow Updates { get; }
 
     public static string AppVersion =>
         typeof(SettingsViewModel).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion.Split('+')[0]

@@ -20,6 +20,12 @@ public sealed record ShellServices
     /// <summary>The real program asks Windows to start it again after a crash; tests do not.</summary>
     public bool RestartAfterCrash { get; init; }
 
+    /// <summary>Looks for and installs new versions; without one the copy cannot update itself (tests, other systems).</summary>
+    public IAppUpdater? Updater { get; init; }
+
+    /// <summary>The arguments that start this copy again on the same data (--data when the data is not in the default folder).</summary>
+    public IReadOnlyList<string> StartArguments { get; init; } = [];
+
     /// <summary>The viewer of the main window; the default is the WebView2 one with its profile under the data root.</summary>
     public Func<IArtifactViewer>? ViewerFactory { get; init; }
 
@@ -61,6 +67,7 @@ public sealed class DesktopShell : IDisposable
             services.Browser ?? new SystemBrowserLauncher(), _clipboard, services.ShellOpener ?? new ExplorerShellService(), _confirmer,
             services.Thumbnails);
         // The tray shows the store's own count of unread artifacts, not the number among the loaded cards.
+        Updates = new UpdateFlow(services.Updater ?? new NoUpdater(), _ui, StartArgumentsNow, Quit);
         Unread = new UnreadCounter(services.Store, _ui);
         Unread.PropertyChanged += (_, e) =>
         {
@@ -69,6 +76,13 @@ public sealed class DesktopShell : IDisposable
     }
 
     public UnreadCounter Unread { get; }
+
+    /// <summary>The update of the program: the button in the settings and the --update switch of a second start.</summary>
+    public UpdateFlow Updates { get; }
+
+    /// <summary>How the program is started again as it is now: with its window when that is open, in the tray otherwise.</summary>
+    IReadOnlyList<string> StartArgumentsNow() =>
+        _window is { IsVisible: true } ? _services.StartArguments : [.. _services.StartArguments, "--background"];
 
     public MainViewModel Model { get; }
 
@@ -139,7 +153,7 @@ public sealed class DesktopShell : IDisposable
         {
             var model = new SettingsViewModel(_services.Settings, _services.Store, _services.Styles, _services.Token, _services.Server,
                 _services.Autostart, _clipboard, _services.ShellOpener ?? new ExplorerShellService(), _confirmer,
-                _ui, _services.DataFolder, ShowStyles);
+                _ui, _services.DataFolder, ShowStyles, Updates);
             _settingsWindow = new SettingsWindow(model);
             _settingsWindow.Closed += (_, _) => _settingsWindow = null;
             _settingsWindow.SelectTab(tab);

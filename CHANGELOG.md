@@ -4,6 +4,16 @@ All notable changes to Artefactus are written down here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), the versions follow
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.41] - 2026-11-30
+
+### Added
+- The program can update itself. Settings > About has "Check for updates": it reads the releases of the project on
+  GitHub and, when there is a newer version, "Download and install" fetches the package, checks it, puts it in place
+  and starts the program again as it was (with its window or in the tray, on the same data folder). Nothing is asked
+  of the network before the button is pressed. `Artefactus.exe --update` does the same from the command line; a
+  running copy does the update and starts again. A copy that was not set up by the installer says so.
+- LICENSE and NOTICE are installed with the program (folder licenses).
+
 ## [0.1.40] - 2026-11-27
 
 ### Added

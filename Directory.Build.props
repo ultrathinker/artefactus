@@ -5,7 +5,7 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <LangVersion>latest</LangVersion>
-    <Version>0.1.40</Version>
+    <Version>0.1.41</Version>
     <Authors>ultrathinker</Authors>
     <Product>Artefactus</Product>
     <Copyright>Copyright (c) 2026 Artefactus contributors</Copyright>
