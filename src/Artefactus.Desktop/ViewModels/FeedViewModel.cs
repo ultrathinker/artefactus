@@ -266,15 +266,17 @@ public sealed class FeedViewModel : ObservableObject, IDisposable
         {
             Filters.Clear();
             await _pending;
-            if (_byId.TryGetValue(id, out present))
-            {
-                Selected = present;
-                return present;
-            }
         }
 
-        var card = InsertSorted(details.Summary);
-        AfterCardsChanged();
+        // Each wait above lets the feed change meanwhile: an agent that publishes and shows at once has its publication
+        // applied while this read is under way, and the reload after the filters were cleared brings the card too. The
+        // card that is there by now is the one to select.
+        if (!_byId.TryGetValue(id, out var card))
+        {
+            card = InsertSorted(details.Summary);
+            AfterCardsChanged();
+        }
+
         Selected = card;
         return card;
     }
@@ -504,8 +506,18 @@ public sealed class FeedViewModel : ObservableObject, IDisposable
         return AddCard(summary, index);
     }
 
+    /// <summary>
+    /// The only place a card is made. One artifact has one card: a second one would take the place of the first in the
+    /// index and leave it in the feed with nothing able to update or remove it, so the card that is there is returned.
+    /// </summary>
     CardViewModel AddCard(ArtifactSummary summary, int index)
     {
+        if (_byId.TryGetValue(summary.Id, out var present))
+        {
+            AppLog.Warn($"A second card for the artifact {summary.Id} was asked for; the one in the feed is kept.");
+            return present;
+        }
+
         var card = new CardViewModel(summary, _clock);
         if (_thumbnails is not null && summary.CurrentVersion > 0)
         {

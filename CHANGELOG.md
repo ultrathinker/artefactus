@@ -4,6 +4,14 @@ All notable changes to Artefactus are written down here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), the versions follow
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.42] - 2026-12-27
+
+### Fixed
+- An artifact that an agent created and showed at once could stand in the feed twice: the upper card selected and with
+  its picture, the lower one without a picture and marked unread, until the feed was loaded again. The feed asked the
+  store for the artifact to show, the publication was applied while that read was under way, and a second card was
+  put in. The card that is there by then is selected now, and the feed cannot hold two cards of one artifact at all.
+
 ## [0.1.41] - 2026-11-30
 
 ### Added

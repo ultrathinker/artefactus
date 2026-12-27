@@ -352,6 +352,63 @@ public sealed class FeedViewModelTests
     }
 
     [Fact]
+    public async Task Showing_an_artifact_while_its_publication_arrives_leaves_one_card()
+    {
+        var clock = new FakeClock();
+        var store = SampleData.Store(3, clock);
+        using var feed = new FeedViewModel(store, clock, new ImmediateDispatcher());
+        await feed.InitializeAsync();
+        var id = SampleData.Id(700);
+        var release = new TaskCompletionSource();
+
+        // create_artifact stored the artifact; show_artifact reads it for the feed, and that read is held back.
+        store.Add(SampleData.Summary(id, "Agent page", clock, 0, seen: false));
+        store.HoldRead = _ => release.Task;
+        var reveal = feed.RevealAsync(id);
+        store.HoldRead = null;
+
+        // The change of the store is applied meanwhile: the card comes into the feed.
+        store.Raise(new ArtifactChange(ArtifactChangeKind.Published, id, 1));
+        await feed.PendingChanges;
+        var arrived = feed.Find(id);
+        Assert.NotNull(arrived);
+        Assert.Equal(4, feed.Cards.Count);
+
+        // The held read finishes: the card that is there is the one to select, a second one must not appear.
+        release.SetResult();
+        var shown = await reveal;
+
+        Assert.Single(feed.Cards, c => c.Id == id);
+        Assert.Equal(4, feed.Cards.Count);
+        Assert.Same(arrived, shown);
+        Assert.Same(arrived, feed.Find(id));
+        Assert.Same(arrived, feed.Selected);
+        Assert.Same(arrived, feed.Cards[0]);
+    }
+
+    [Fact]
+    public async Task A_publication_arriving_after_the_artifact_was_shown_keeps_the_one_card()
+    {
+        var clock = new FakeClock();
+        var store = SampleData.Store(3, clock);
+        using var feed = new FeedViewModel(store, clock, new ImmediateDispatcher());
+        await feed.InitializeAsync();
+        var id = SampleData.Id(700);
+
+        // The other order: show_artifact brings the card in first, the change of the store is applied after it.
+        store.Add(SampleData.Summary(id, "Agent page", clock, 0, seen: false));
+        var shown = await feed.RevealAsync(id);
+        store.Raise(new ArtifactChange(ArtifactChangeKind.Published, id, 1));
+        await feed.PendingChanges;
+
+        Assert.NotNull(shown);
+        Assert.Single(feed.Cards, c => c.Id == id);
+        Assert.Same(shown, feed.Find(id));
+        Assert.Same(shown, feed.Selected);
+        Assert.Equal(4, feed.Cards.Count);
+    }
+
+    [Fact]
     public async Task A_snapshot_older_than_the_card_is_ignored()
     {
         var clock = new FakeClock();
